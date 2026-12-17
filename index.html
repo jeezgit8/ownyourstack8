@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+
+<!-- saved from url=(0039)https://ownyourstack.vercel.app/campus/ -->
+<html lang="en" data-scroll-engine="section-scripts"><head><meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>Own your school's software | Kivi Media</title>
+<meta name="claude:search" content="A scroll-driven landing page about owning your school software instead of renting subscriptions. A 3D campus turns from grey rented buildings into gold and teal owned ones as you scroll, followed by sections on the course platform, CRM, what you get, how it works and an FAQ. Dark cinematic marketing site with a request-a-stack-map call to action."/>
+<meta content="We moved our own schools off 22 software subscriptions. Now we rebuild yours as software your school owns. Request your free stack map." name="description"/>
+<meta content="noindex, nofollow" name="robots"/>
+<link href="https://ownyourstack.kivimedia.co/" rel="canonical"/>
+<meta content="#0e1115" name="theme-color"/>
+<meta content="website" property="og:type"/>
+<meta content="Kivi Media" property="og:site_name"/>
+<meta content="Stop renting your school's software. Own it." property="og:title"/>
+<meta content="We moved our own schools off 22 software subscriptions. Now we do it for yours. Request your free stack map." property="og:description"/>
+<meta content="https://ownyourstack.kivimedia.co/" property="og:url"/>
+<meta content="https://ownyourstack.kivimedia.co/campus/assets/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="A small school campus of gray rented buildings with rent tags, and the headline Stop renting your school's software. Own it." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Stop renting your school's software. Own it." name="twitter:title"/>
+<meta content="We moved our own schools off 22 software subscriptions. Now we do it for yours." name="twitter:description"/>
+<meta content="https://ownyourstack.kivimedia.co/campus/assets/og.png" name="twitter:image"/>
+
+
+
+<script>
+/* Which page this device gets, decided before first paint so nothing shifts later (app.js reads the class):
+   world (the 3D after LCP), stills (low-end, Save-Data, 2G, or ?world=0) or still (reduced motion). */
+(function () {
+  var d = document.documentElement, n = navigator, c = n.connection || {}, f = new URLSearchParams(location.search).get("world");
+  var low = (n.deviceMemory > 0 && n.deviceMemory < 4) || (n.hardwareConcurrency > 0 && n.hardwareConcurrency < 4) || c.saveData === true || /(^|-)2g$/.test(c.effectiveType || "");
+  var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  d.classList.add("js", "mode-" + (rm ? "still" : f === "0" || (f !== "1" && low) ? "stills" : "world"));
+  // Every button opens the one form with the ad's tracking carried over (utm_*, li_fat_id, fbclid, gclid) and
+  // utm_term=campus when the visit brought none. Done here, before anything can fail, as each link is parsed.
+  var q = new URLSearchParams(location.search), o = new URLSearchParams();
+  q.forEach(function (v, k) { if (/^utm_[a-z_]+$/i.test(k) || k === "li_fat_id" || k === "fbclid" || k === "gclid") o.append(k, v); });
+  if (!o.has("utm_term")) o.set("utm_term", "campus");
+  var href = "https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?" + o.toString();
+  var fix = function () { var a = document.querySelectorAll("a[data-cta]"); for (var i = 0; i < a.length; i++) if (a[i].href !== href) a[i].href = href; };
+  var mo = new MutationObserver(fix);
+  mo.observe(d, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", function () { fix(); mo.disconnect(); });
+  // If the page script has not started in 4 s (a blocked module, an in-app browser), show the stills page.
+  setTimeout(function () { if (!window.__campusApp && d.classList.contains("mode-world")) { d.classList.remove("mode-world"); d.classList.add("mode-stills"); } }, 4000);
+})();
+</script>
+<script>
+/* kivi:core:start */
+/* The kivi-scroll-build core, v1 (CONTRACTS.md section 4): the window.__scroll hook of HOOK.md, one clock, the
+   three matchMedia branches, the beat ranges, the two methods that exist only under ?qa=1, and the recipes that
+   turn each beat's technique into motion. This page explicitly opts out of the legacy motion engine; its own
+   section scripts control all animation, while the hook below retains native-scroll position diagnostics. */
+(function () {
+  "use strict";
+  const REDUCE = "(prefers-reduced-motion: reduce)";
+  const html = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const QA = params.get("qa") === "1";
+  const SECTION_SCRIPTS = html.dataset.scrollEngine === "section-scripts";
+  const reduceMQ = matchMedia(REDUCE);
+  const H = {
+    version: 1, ready: false, engine: SECTION_SCRIPTS ? "section-scripts" : "gsap", smooth: 0, reduced: reduceMQ.matches,
+    dir: html.dir === "rtl" ? "rtl" : "ltr", device: "desktop", y: 0, progress: 0,
+    beat: null, beatProgress: 0, beats: [], fps: 0, errors: []
+  };
+  window.__scroll = H;
+  const motionOK = () => matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  if (motionOK() && !SECTION_SCRIPTS) html.classList.add("js-motion");
+  const viewTimelines = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: view()"));
+  html.setAttribute("data-reveal-path", viewTimelines && !html.classList.contains("nofx-view") ? "css" : "io");
+
+  let rt = null;
+  let state = "pending";
+  let lenis = null;
+  const stamps = [];
+  const timer = SECTION_SCRIPTS ? null : setTimeout(() => fail("the runtime did not start within 3 s"), 3000);
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const sel = (id) => document.querySelector('section[data-beat="' + id + '"]');
+  const sceneOf = (id) => document.querySelector('[data-scene="' + id + '"]');
+
+  // Runtime problems go to __scroll.errors (S8): at most 20, newest last, each once, never to the console.
+  function note(text) {
+    const line = String(text).slice(0, 200);
+    if (H.errors.indexOf(line) >= 0) return;
+    H.errors.push(line);
+    if (H.errors.length > 20) H.errors.splice(0, H.errors.length - 20);
+  }
+  function maxScroll() {
+    const se = document.scrollingElement || html;
+    return Math.max(0, se.scrollHeight - se.clientHeight);
+  }
+  function docTop(el) {
+    return el.getBoundingClientRect().top + window.scrollY;
+  }
+  function beatList() {
+    if (rt) return rt.beats;
+    return Array.from(document.querySelectorAll("section[data-beat]"), (s) => ({ id: s.getAttribute("data-beat"), mode: "flow" }));
+  }
+  function deviceNow() {
+    return rt && window.innerWidth < rt.breakpoint ? "phone" : "desktop";
+  }
+  // The end targets a beat names on its section (S14): data-end="<id> <id>:t"; kind is "t" or "visible".
+  function targets(b, kind) {
+    const s = sel(b.id);
+    const out = [];
+    if (!s) return out;
+    (s.getAttribute("data-end") || "").split(/\s+/).forEach((tok) => {
+      const m = /^([A-Za-z][A-Za-z0-9_-]*)(:t)?$/.exec(tok);
+      if (!m || (m[2] ? "t" : "visible") !== kind) return;
+      const el = document.getElementById(m[1]);
+      if (el && s.contains(el)) out.push(el);
+      else note(b.id + ": data-end target #" + m[1] + " not found");
+    });
+    return out;
+  }
+  function sceneSpan(w) {
+    const stage = w.querySelector("[data-stage]");
+    const top = docTop(w);
+    return { start: top, end: top + Math.max(0, w.offsetHeight - (stage ? stage.offsetHeight : 0)) };
+  }
+  // Beat ranges by HOOK.md (S6): a flowing beat starts at its section's top (B01 at 0) and ends where the next one
+  // starts; a pinned scene's beats split its pin length by spanVh; the beat after a scene starts where the scene
+  // ends; a beat whose section is missing still gets a contiguous range; the last beat ends at maxScroll.
+  function ranges() {
+    const list = beatList();
+    const M = maxScroll();
+    const starts = [];
+    const pinned = [];
+    let after = null;
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      const w = b.mode === "pin" && b.scene ? sceneOf(b.scene) : null;
+      if (w && w.classList.contains("is-pinned")) {
+        let j = i;
+        while (j < list.length && list[j].mode === "pin" && list[j].scene === b.scene) j++;
+        const span = sceneSpan(w);
+        const scene = list.slice(i, j);
+        const total = scene.reduce((n, x) => n + x.spanVh, 0) || 1;
+        let acc = 0;
+        scene.forEach((x) => {
+          starts.push(span.start + ((span.end - span.start) * acc) / total);
+          pinned.push(true);
+          acc += x.spanVh;
+        });
+        after = span.end;
+        i = j - 1;
+        continue;
+      }
+      const s = sel(b.id);
+      starts.push(i === 0 ? 0 : after !== null ? after : s ? docTop(s) : null);
+      pinned.push(false);
+      after = null;
+    }
+    for (let i = starts.length - 1; i >= 0; i--) if (starts[i] === null) starts[i] = i + 1 < starts.length ? starts[i + 1] : M;
+    const px = starts.map((v) => Math.round(Math.min(M, Math.max(0, v))));
+    for (let i = 1; i < px.length; i++) px[i] = Math.max(px[i], px[i - 1]);
+    return list.map((b, i) => ({ id: b.id, startPx: px[i], endPx: i + 1 < px.length ? px[i + 1] : M, pinned: pinned[i] }));
+  }
+  function beatRange(id) {
+    return ranges().find((r) => r.id === id) || { id: id, startPx: 0, endPx: 0, pinned: false };
+  }
+  function measure() {
+    const M = maxScroll();
+    H.beats = ranges().map((r) => ({ id: r.id, startPx: r.startPx, endPx: r.endPx,
+      start: M > 0 ? clamp01(r.startPx / M) : 0, end: M > 0 ? clamp01(r.endPx / M) : 0, pinned: r.pinned }));
+  }
+  // The one place the hook's position fields are written (S5): from tick(), from goTo before it resolves, and from
+  // refresh().
+  function update() {
+    const M = maxScroll();
+    const y = Math.max(0, window.scrollY || 0);
+    let cur = null;
+    for (const b of H.beats) {
+      if (y >= b.startPx && y < b.endPx) {
+        cur = b;
+        break;
+      }
+    }
+    if (!cur && H.beats.length && y >= M) cur = H.beats[H.beats.length - 1];
+    H.y = y;
+    H.progress = M > 0 ? clamp01(y / M) : 0;
+    H.beat = cur ? cur.id : null;
+    H.beatProgress = cur && cur.endPx > cur.startPx ? clamp01((y - cur.startPx) / (cur.endPx - cur.startPx)) : 0;
+    H.reduced = reduceMQ.matches;
+    H.device = deviceNow();
+    H.smooth = lenis && rt && !H.reduced ? rt.smooth.lerp : 0;
+  }
+  // fps: the tick rate over the last second of ticks (a sliding window, so it reads true a few frames in).
+  function tick() {
+    update();
+    const now = performance.now();
+    stamps.push(now);
+    while (now - stamps[0] > 1000) stamps.shift();
+    if (stamps.length > 1) H.fps = Math.round(((stamps.length - 1) * 1000) / (now - stamps[0]));
+  }
+  // goTo lands on HOOK.md's points: start, mid, or end (2 percent of the beat before its end), clamped.
+  function landing(target, at) {
+    const M = maxScroll();
+    let y;
+    if (typeof target === "number") {
+      if (!(target >= 0 && target <= 1)) return null;
+      y = target * M;
+    } else {
+      const b = H.beats.find((x) => x.id === target);
+      if (!b) return null;
+      if (at === "mid") y = Math.round((b.startPx + b.endPx) / 2);
+      else if (at === "end") y = Math.max(b.startPx, b.endPx - Math.max(1, Math.round(0.02 * (b.endPx - b.startPx))));
+      else y = b.startPx;
+    }
+    return Math.round(Math.min(M, Math.max(0, y)));
+  }
+  // The user's path: Lenis while it runs, else the browser (smooth unless reduced motion or immediate).
+  function scrollToY(y, immediate) {
+    if (lenis) lenis.scrollTo(y, { immediate: immediate, force: true });
+    else window.scrollTo({ top: y, behavior: immediate || H.reduced ? "auto" : "smooth" });
+  }
+  function goTo(target, opts) {
+    opts = opts || {};
+    return new Promise((resolve, reject) => {
+      const y = landing(target, opts.at);
+      if (y === null) {
+        reject(new Error("goTo: no beat or fraction " + String(target)));
+        return;
+      }
+      scrollToY(y, !!opts.immediate);
+      const t0 = performance.now();
+      const check = () => {
+        if (Math.abs(window.scrollY - y) <= 1) {
+          update();
+          resolve();
+        } else if (performance.now() - t0 > 10000) reject(new Error("goTo: did not land on " + y + " px in 10 s"));
+        else setTimeout(check, 16);
+      };
+      check();
+    });
+  }
+  function refresh() {
+    if (state === "running") ScrollTrigger.refresh();
+    measure();
+    update();
+    return Promise.resolve();
+  }
+  if (QA) {
+    H.goTo = goTo;
+    H.refresh = refresh;
+  }
+
+  /* recipe:one-clock:start */
+  // One clock (S9): GSAP's ticker is the page's only requestAnimationFrame loop, and Lenis rides on it.
+  function startLenis() {
+    lenis = new Lenis({ lerp: rt.smooth.lerp, autoRaf: false });
+    lenis.on("scroll", ScrollTrigger.update);
+    const drive = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(drive, false, true);
+    return () => {
+      gsap.ticker.remove(drive);
+      lenis.destroy();
+      lenis = null;
+    };
+  }
+  // A one-clock beat: its :t targets run from 0 to 1 across the beat, scrubbed on the same clock.
+  function oneClock(b, scrub) {
+    const s = sel(b.id);
+    const t = targets(b, "t");
+    if (!s || !t.length) return;
+    gsap.fromTo(t, { "--t": 0 }, { "--t": 1, ease: "none", scrollTrigger: { trigger: s, scrub: scrub,
+      start: () => beatRange(b.id).startPx, end: () => beatRange(b.id).endPx } });
+  }
+  /* recipe:one-clock:end */
+
+  /* recipe:pin:start */
+  // A pinned scene (S3, S4): CSS sticky holds the 100svh stage while its wrapper scrolls past, and one timeline spans
+  // the pin length in vh, so each beat's segment starts at its running total. A beat with technique none adds
+  // nothing, so the stage holds still through it.
+  function pinScene(scene, scrub) {
+    const w = sceneOf(scene[0].scene);
+    if (!w) {
+      note(scene[0].scene + ": [data-scene] missing");
+      return null;
+    }
+    const total = scene.reduce((n, b) => n + b.spanVh, 0);
+    w.style.setProperty("--scene-span", String(total));
+    w.classList.add("is-pinned");
+    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: w, scrub: scrub,
+      start: () => sceneSpan(w).start, end: () => sceneSpan(w).end } });
+    let at = 0;
+    let shown = [];
+    scene.forEach((b) => {
+      const segment = SEGMENTS[b.technique];
+      if (segment) shown = segment(tl, b, at, shown);
+      else if (b.technique !== "none") note(b.id + ": technique " + b.technique + " has no pinned recipe in v1");
+      at += b.spanVh;
+    });
+    tl.set({}, {}, total);
+    return () => {
+      w.classList.remove("is-pinned");
+      w.style.removeProperty("--scene-span");
+    };
+  }
+  // Captions switch at a point instead of fading: a line caught mid-fade fails 4.5:1 (S19). The caption shown last
+  // goes off a little into the beat, then the beat's own caption comes on, so two are never drawn together.
+  function captions(tl, b, at, shown) {
+    const plain = targets(b, "visible");
+    if (!plain.length) return shown;
+    if (shown.length) tl.set(shown, { opacity: 0 }, at + Math.min(0.12 * b.spanVh, 20));
+    tl.set(plain, { opacity: 1 }, at + Math.min(0.25 * b.spanVh, 40));
+    return plain;
+  }
+  // pin-scrub: the beat's :t targets run from 0 to 1 over the beat less its hold (holdVh).
+  function pinScrub(tl, b, at, shown) {
+    const t = targets(b, "t");
+    if (t.length) tl.fromTo(t, { "--t": 0 }, { "--t": 1, duration: Math.max(1, b.spanVh - (b.holdVh || 0)) }, at);
+    return captions(tl, b, at, shown);
+  }
+  /* recipe:pin:end */
+
+  /* recipe:day-night:start */
+  // day-night: the beat's sky (a :t target) fades in over the whole beat on top of the sky before it, and its
+  // caption takes over from the one shown last.
+  function dayNight(tl, b, at, shown) {
+    const t = targets(b, "t");
+    if (t.length) tl.fromTo(t, { "--t": 0 }, { "--t": 1, duration: b.spanVh }, at);
+    return captions(tl, b, at, shown);
+  }
+  /* recipe:day-night:end */
+  const SEGMENTS = { "day-night": dayNight, "pin-scrub": pinScrub };
+
+  /* recipe:view-reveal:start */
+  // view-reveal (S15): CSS view() timelines do the work where they exist. This is the fallback path: a line shows
+  // when it enters, and lines a jump skipped show once any later beat is in view.
+  function revealIO() {
+    if (html.getAttribute("data-reveal-path") !== "io" || !("IntersectionObserver" in window)) return null;
+    const lines = Array.from(document.querySelectorAll("[data-reveal]"));
+    const show = (el) => el.classList.add("is-in");
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+      if (e.target.hasAttribute("data-reveal")) show(e.target);
+      else lines.forEach((el) => {
+        if (el.compareDocumentPosition(e.target) & Node.DOCUMENT_POSITION_FOLLOWING) show(el);
+      });
+    }), { rootMargin: "0px" });
+    lines.concat(Array.from(document.querySelectorAll("section[data-beat]"))).forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }
+  /* recipe:view-reveal:end */
+
+  function frameOf(b) {
+    return b.scroll && b.scroll.fallbackFrame === "start state" ? "start" : "end";
+  }
+  function reducedFrame(b) {
+    if (b.reduced === "final-state") return frameOf(b);
+    return "end";
+  }
+  // Hold a beat in one state (S12): :t targets at 0 (start) or 1 (end); plain targets and reveal lines drawn in full.
+  function hold(b, frame) {
+    const s = sel(b.id);
+    if (!s) return null;
+    const t = targets(b, "t");
+    if (t.length) gsap.set(t, { "--t": frame === "start" ? 0 : 1 });
+    const shown = targets(b, "visible").concat(Array.from(s.querySelectorAll("[data-reveal]")));
+    shown.forEach((el) => el.classList.add("is-final"));
+    return () => shown.forEach((el) => el.classList.remove("is-final"));
+  }
+  function setSpans(device) {
+    rt.beats.forEach((b) => {
+      const s = sel(b.id);
+      if (s) s.style.setProperty("--span", String(device === "phone" ? b.phoneSpanVh : b.spanVh));
+    });
+  }
+  function scenes() {
+    const out = [];
+    let cur = null;
+    rt.beats.forEach((b) => {
+      if (b.mode === "pin" && b.scene) {
+        if (!cur || cur[0].scene !== b.scene) out.push((cur = []));
+        cur.push(b);
+      } else cur = null;
+    });
+    return out;
+  }
+  // The page's own code joins each branch through this event: detail.branch is desktop, phone or reduce; whatever
+  // it builds with detail.gsap inside the listener is reverted with the branch, the rest through detail.onRevert.
+  function branchEvent(name, device, scrub, undo) {
+    const detail = { branch: name, device: device, scrub: scrub, runtime: rt, gsap: gsap, ScrollTrigger: ScrollTrigger,
+      range: beatRange, scene: (id) => (sceneOf(id) ? sceneSpan(sceneOf(id)) : null), onRevert: (fn) => undo.push(fn) };
+    document.dispatchEvent(new CustomEvent("kivi:scroll-branch", { detail: detail }));
+  }
+  // A motion branch (S10): Lenis when the plan smooths, each flowing beat's recipe, each pinned scene (on the phone,
+  // a stack of cards when every beat of the scene stacks), the reveal fallback, then the page's own code.
+  function motionBranch(device) {
+    const undo = [];
+    setSpans(device);
+    const scrub = rt.smooth.enabled ? true : (rt.scrub[device] || true);
+    if (rt.smooth.enabled) undo.push(startLenis());
+    rt.beats.forEach((b) => {
+      if (b.mode === "pin" && b.scene) return;
+      if (device === "phone" && (b.phone === "still" || b.phone === "stack")) undo.push(hold(b, frameOf(b)));
+      else if (b.technique === "one-clock") oneClock(b, scrub);
+      else if (b.technique !== "view-reveal" && b.technique !== "none") note(b.id + ": technique " + b.technique + " has no flowing recipe in v1");
+    });
+    scenes().forEach((scene) => {
+      if (device === "phone" && scene.every((b) => b.phone === "stack" || b.phone === "still")) scene.forEach((b) => undo.push(hold(b, frameOf(b))));
+      else undo.push(pinScene(scene, scrub));
+    });
+    undo.push(revealIO());
+    branchEvent(device, device, scrub, undo);
+    return () => undo.reverse().forEach((fn) => fn && fn());
+  }
+  // The reduce branch (S12) writes each beat's reduced state itself: no Lenis, no scrub, no pin.
+  function reduceBranch() {
+    const undo = [];
+    const device = deviceNow();
+    setSpans(device);
+    html.classList.remove("js-motion");
+    rt.beats.forEach((b) => undo.push(hold(b, reducedFrame(b))));
+    const lines = Array.from(document.querySelectorAll("[data-reveal]"));
+    lines.forEach((el) => el.classList.add("is-final"));
+    undo.push(() => lines.forEach((el) => el.classList.remove("is-final")));
+    branchEvent("reduce", device, false, undo);
+    return () => {
+      undo.reverse().forEach((fn) => fn && fn());
+      html.classList.toggle("js-motion", motionOK());
+    };
+  }
+  function pageCheck() {
+    const ids = rt.beats.map((b) => b.id);
+    ids.forEach((id) => {
+      if (!sel(id)) note(id + ": section[data-beat] missing");
+    });
+    document.querySelectorAll("section[data-beat]").forEach((s) => {
+      const id = s.getAttribute("data-beat");
+      if (ids.indexOf(id) < 0) note(id + ": section[data-beat] is not in scroll-runtime.json");
+    });
+  }
+  function invalid(d) {
+    if (!d || d.version !== 1 || !Array.isArray(d.beats) || !d.beats.length) return "scroll-runtime.json is not a version 1 runtime with beats";
+    if (!d.smooth || !d.scrub || typeof d.breakpoint !== "number") return "scroll-runtime.json has no smooth, scrub or breakpoint";
+    if (d.beats.some((b) => !b || !/^B\d{2}$/.test(b.id) || typeof b.spanVh !== "number" || typeof b.phoneSpanVh !== "number")) return "scroll-runtime.json has a beat without an id or spans";
+    return "";
+  }
+  // ready (S5) is set once: after the fonts, the first screen's images, ScrollTrigger.refresh() and a measurement.
+  function finish() {
+    const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    const images = Array.from(document.images).filter((im) => !im.complete && im.getBoundingClientRect().top < window.innerHeight)
+      .map((im) => new Promise((done) => {
+        im.addEventListener("load", done, { once: true });
+        im.addEventListener("error", done, { once: true });
+      }));
+    return Promise.all([fonts].concat(images)).catch(() => null).then(() => {
+      if (state === "running") ScrollTrigger.refresh();
+      measure();
+      update();
+      H.ready = true;
+    });
+  }
+  // Native section scripts retain the same scroll/layout behavior as the previous fallback,
+  // but are now a supported configuration rather than a reported runtime error.
+  function useNativeScroll(nextState, why) {
+    if (state !== "pending") return;
+    state = nextState;
+    if (timer !== null) clearTimeout(timer);
+    if (why) note(why);
+    html.classList.remove("js-motion");
+    if (rt) setSpans(deviceNow());
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", () => {
+      measure();
+      update();
+    });
+    measure();
+    update();
+    finish();
+  }
+  function fail(why) { useNativeScroll("failed", why); }
+  function start(data) {
+    if (state !== "pending") return;
+    const why = invalid(data);
+    if (why) {
+      fail(why);
+      return;
+    }
+    rt = data;
+    H.dir = rt.dir === "rtl" ? "rtl" : "ltr";
+    pageCheck();
+    if (!window.gsap || !window.ScrollTrigger) {
+      fail("GSAP or ScrollTrigger did not load");
+      return;
+    }
+    if (rt.smooth.enabled && typeof window.Lenis !== "function") {
+      fail("Lenis did not load");
+      return;
+    }
+    state = "running";
+    clearTimeout(timer);
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.add(tick);
+    ScrollTrigger.addEventListener("refresh", () => {
+      measure();
+      update();
+    });
+    const bp = rt.breakpoint;
+    const MOTION = " and (prefers-reduced-motion: no-preference)";
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: " + bp + "px)" + MOTION, () => motionBranch("desktop"));
+    mm.add("(max-width: " + (bp - 1) + "px)" + MOTION, () => motionBranch("phone"));
+    mm.add(REDUCE, reduceBranch);
+    measure();
+    update();
+    finish();
+  }
+  // The runtime: an inline script#kivi-scroll-runtime when there is one, else scroll-runtime.json next to the page
+  // by the folder rule (a last path segment without a dot is a folder: /ext/abc reads /ext/abc/scroll-runtime.json).
+  function runtimeUrl() {
+    const u = new URL(location.href);
+    let path = u.pathname;
+    if (!path.endsWith("/")) {
+      const last = path.slice(path.lastIndexOf("/") + 1);
+      path = last.indexOf(".") >= 0 ? path.slice(0, path.lastIndexOf("/") + 1) : path + "/";
+    }
+    return new URL(path + "scroll-runtime.json", u).href;
+  }
+  function load() {
+    if (SECTION_SCRIPTS) {
+      useNativeScroll("standalone");
+      return;
+    }
+    const inline = document.getElementById("kivi-scroll-runtime");
+    const read = inline
+      ? Promise.resolve().then(() => JSON.parse(inline.textContent))
+      : fetch(runtimeUrl(), { cache: "no-cache" }).then((r) => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      });
+    read.then((data) => {
+      try {
+        start(data);
+      } catch (e) {
+        note("the runtime stopped while starting: " + (e && e.message ? e.message : e));
+        fail("the runtime could not start");
+      }
+    }, (e) => fail("scroll-runtime.json could not be read: " + (e && e.message ? e.message : e)));
+  }
+  const onReduce = () => update();
+  if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", onReduce);
+  else if (reduceMQ.addListener) reduceMQ.addListener(onReduce);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
+  else load();
+})();
+/* kivi:core:end */
+</script>
+<script defer="" src="asset%201/gsap.min.js"></script>
+<script defer="" src="asset%201/ScrollTrigger.min.js"></script>
+<script defer="" src="asset%201/lenis.min.js"></script>
+<style>
+/* Base rules every page made from the starter keeps. */
+@property --t { syntax: "<number>"; inherits: true; initial-value: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+:where(section[data-beat]) { position: relative; display: flow-root; min-height: calc(var(--span, 0) * 1svh); }
+html.js-motion [data-fallback-frame] { display: none; }
+/* recipe:one-clock:start */
+html { scroll-behavior: auto; }
+html.lenis, html.lenis body { height: auto; }
+/* recipe:one-clock:end */
+/* recipe:pin:start */
+[data-scene].is-pinned { height: calc(100svh + var(--scene-span, 0) * 1svh); }
+[data-scene].is-pinned > [data-stage] {
+  position: sticky;
+  top: 0;
+  height: 100svh; /* the stage */
+  overflow: clip;
+}
+[data-scene].is-pinned > [data-stage] > section[data-beat] { position: absolute; inset: 0; min-height: 0; }
+/* recipe:pin:end */
+/* recipe:view-reveal:start */
+@keyframes kivi-reveal {
+  0% { opacity: 0; transform: translateY(1.5rem); }
+  49.9% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+  html.js-motion:not(.nofx-view) [data-reveal] {
+    animation: kivi-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+}
+html.js-motion[data-reveal-path="io"] [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(1.5rem); }
+html.js-motion[data-reveal-path="io"] [data-reveal] { transition: transform 0.6s ease; }
+.is-final { opacity: 1 !important; transform: none !important; animation: none !important; }
+/* recipe:view-reveal:end */
+/* recipe:day-night:start */
+.sky { position: absolute; inset: 0; }
+html.js-motion .is-pinned .sky { opacity: var(--t); }
+html.js-motion .is-pinned .caption { opacity: 0; }
+/* recipe:day-night:end */
+
+
+/* ---------- Concept C "The Campus": the page's own design ---------- */
+
+
+:root {
+  --ink: #0e1115;
+  --surface: #15181e;
+  --paper: #e7ebef;
+  --gold: #dfb647;
+  --gold-2: #f0c75a;
+  --aqua: #62b8c5;
+  --muted: #929caa;
+  --soft: #bcc4ce;
+  --card: rgba(14, 17, 21, 0.97);
+  --line: rgba(231, 235, 239, 0.12);
+  --gut: 16px;
+  --head: 56px;
+  --s-xl: clamp(1.875rem, 3vw + 1.2rem, 3.25rem);
+  --s-l: clamp(1.5rem, 1.4vw + 1.05rem, 2.25rem);
+  --s-m: 1.125rem;
+  --s-b: 1rem;
+  --f-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sign-x: 50%;
+  --sign-y: 61.4%;
+  color-scheme: dark;
+}
+html { background: var(--ink); scrollbar-color: #3a414c var(--ink); -webkit-text-size-adjust: 100%; }
+body { background: var(--ink); color: var(--paper); font: 400 var(--s-b)/1.6 var(--f-body); letter-spacing: 0.005em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: var(--gold-2); color: var(--ink); }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--aqua); outline-offset: 3px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 40; padding: 12px 16px; border-radius: 10px; background: var(--gold-2); color: var(--ink); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 12px; }
+
+/* The world: the poster paints first (the rented campus; the rebuilt one under reduced motion); the 3D canvas
+   replaces it after LCP on capable devices. Without the 3D, finished stills cross-fade in at the waypoints. */
+.backdrop { position: fixed; inset: 0 0 auto 0; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
+.backdrop img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.backdrop .layer { opacity: 0; transition: opacity 0.7s ease; }
+.backdrop .layer.is-on { opacity: 1; }
+
+/* Header: the mark, the live tally of rented against owned tools, and (wide screens) the action */
+.top { position: fixed; inset: 0 0 auto 0; z-index: 30; height: var(--head); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--gut); background: #0c0f13; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; }
+.mark { width: 42px; height: 22px; display: block; }
+.brand-name { font: 600 var(--s-b)/1 var(--f-display); letter-spacing: -0.01em; display: none; }
+.tally { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: 6px; font: 600 var(--s-b)/1 var(--f-display); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.tally span { display: inline-flex; align-items: center; gap: 6px; padding: 9px 11px; }
+.tally .t-rent { color: var(--soft); }
+.tally .t-own { color: var(--gold-2); border-left: 1px solid var(--line); }
+.tally b { font-weight: 700; color: var(--paper); min-width: 2ch; text-align: right; }
+.tally .t-own b { color: var(--gold-2); }
+.tally.is-done .t-rent b { color: var(--muted); }
+.top .top-cta { display: none; }
+
+/* Buttons: one action, one label */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 10px; font: 600 var(--s-b)/1.1 var(--f-body); text-align: center; text-decoration: none; cursor: pointer; transition: background-color 0.2s ease, transform 0.2s ease; }
+.btn-gold { background: var(--gold-2); color: var(--ink); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8); }
+.btn-gold:hover { background: #f6d478; }
+.btn-gold:active { background: var(--gold); }
+.btn .arr { width: 9px; height: 9px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); flex: none; }
+.ask { color: var(--paper) !important; font-weight: 600; }
+.act { display: grid; justify-items: start; gap: 10px; margin-top: 16px; }
+
+/* Waypoints: short copy on tight plates, so the campus keeps most of every screen */
+main { position: relative; z-index: 1; }
+.wp { padding: 0 var(--gut); }
+.card, .plate { position: relative; max-width: 34rem; padding: 16px 18px 18px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 24px 48px -28px rgba(2, 4, 8, 0.9); }
+.plate { width: fit-content; }
+.card h2, .plate h2 { font: 700 var(--s-l)/1.08 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; }
+.card h2 + p, .card p + p, .plate p + p, .plate h2 + p { margin-top: 10px; }
+.card p, .plate p, .card li, .plate li { color: var(--soft); }
+.card strong, .plate strong { color: var(--paper); font-weight: 600; }
+.stick { position: sticky; top: calc(var(--head) + 12px); }
+.hold { min-height: var(--h, 100svh); }
+.gap { height: var(--g, 20svh); }
+.warn { color: var(--paper) !important; }
+.mark0 { height: 0; }
+
+/* Lines that live on signs inside the campus while the 3D runs; plain plates in the page without it */
+.wsign { display: block; max-width: 34rem; margin-top: 8px; padding: 11px 14px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold-2); color: var(--paper); font: 500 var(--s-b)/1.4 var(--f-body); }
+.wsign strong { font-weight: 700; }
+html.mode-world .wsign { position: fixed; left: 0; top: 0; z-index: 2; margin: 0; width: max-content; max-width: min(280px, 74vw); padding: 10px 13px 11px; border-radius: 8px; border: 1px solid rgba(240, 199, 90, 0.55); border-top: 3px solid var(--gold-2); background: rgba(12, 15, 19, 0.93); box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.95); transform: translate3d(var(--x, -999px), var(--y, -999px), 0); opacity: var(--o, 0); visibility: hidden; pointer-events: none; }
+html.mode-world .wsign.is-on { visibility: visible; }
+html.mode-world .wsign::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -7px; width: 12px; height: 12px; margin-left: -6px; background: rgba(12, 15, 19, 0.93); border-right: 1px solid rgba(240, 199, 90, 0.55); border-bottom: 1px solid rgba(240, 199, 90, 0.55); transform: rotate(45deg); }
+/* Each world beat's finished still, shown only without motion (reduced motion, no JavaScript): the core hides
+   [data-fallback-frame] under js-motion, and lazy loading keeps it off the network until then. */
+:where(section[data-beat]) { isolation: isolate; }
+.ff { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+#b01 .ff { top: 50svh; height: 100vh; height: 100lvh; }
+.arrive-stage .ff { z-index: 0; }
+@media (min-width: 768px) { #b01 .ff { top: 0; left: 46%; width: 54%; } }
+
+/* B01 hero: the rented campus, and the band that says where this goes */
+.hero { padding-top: calc(var(--head) + 14px); }
+.hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 62svh; background: linear-gradient(180deg, rgba(14, 17, 21, 0.96) 0%, rgba(14, 17, 21, 0.92) 64%, rgba(14, 17, 21, 0) 100%); pointer-events: none; }
+.hero-copy { position: relative; display: grid; justify-items: start; gap: 12px; max-width: 40rem; }
+.hero h1 { font: 700 var(--s-xl)/1.04 var(--f-display); letter-spacing: -0.03em; }
+.h-stop { display: block; max-width: 13em; text-wrap: balance; }
+.own-band { display: block; width: calc(100% + 2 * var(--gut)); margin: 10px calc(var(--gut) * -1) 0; padding: 0.06em var(--gut) 0.02em; background: var(--gold-2); color: var(--ink); font-size: min(calc((100vw - 2 * var(--gut)) * 0.27), 8.5rem); line-height: 0.92; letter-spacing: -0.045em; white-space: nowrap; }
+.hero .lead { font-size: var(--s-m); line-height: 1.45; color: var(--paper); max-width: 26em; }
+.tally-note { max-width: 26em; color: var(--soft); line-height: 1.4; }
+/* Phones: the hero's dark fade is 62svh tall, which ends above the last hero lines on a short screen (iPhone 15 in
+   Safari, 393x659: the 3D signs sat on "$14,500 a year" and "Rent 22 up top", real-device check 02-Dec). The copy
+   carries its own backing, as tall as the copy, fading out 40 px below it, so no screen height lets the world reach it. */
+@media (max-width: 767px) {
+  .hero-copy::after { content: ""; position: absolute; z-index: -1; left: calc(var(--gut) * -1); right: calc(var(--gut) * -1); top: 0; bottom: -56px; background: linear-gradient(180deg, rgba(14, 17, 21, 0.94) 0%, rgba(14, 17, 21, 0.94) calc(100% - 48px), rgba(14, 17, 21, 0) 100%); pointer-events: none; }
+  /* full darkness reaches 8 px below the last line ("Rent 22 up top"), then fades over 48 px (real iPhone recheck 02-Dec:
+     the first version began fading 16 px above the end of the copy and the Kajabi sign showed through that line) */
+}
+.tally-note b { color: var(--paper); font-weight: 600; }
+.hero-more { position: relative; margin-top: 38svh; }
+.hero-more .plate p { color: var(--paper); }
+.strip { list-style: none; padding: 0; margin: 2px 0 0; display: grid; gap: 4px; }
+.strip li { display: flex; gap: 10px; align-items: baseline; color: var(--paper) !important; font-weight: 600; }
+.strip li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, var(--gold-2) 50%, var(--aqua) 50%); transform: translateY(1px); }
+
+/* B02 the problem */
+.problem { padding-top: 6svh; }
+.rentlist { list-style: none; padding: 0; margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.rentlist li { display: flex; gap: 9px; align-items: baseline; color: var(--paper) !important; line-height: 1.3; }
+.rentlist li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 2px; background: #8c939c; box-shadow: inset 0 0 0 2px #5b626c; transform: translateY(1px); }
+.rentlist li.wide { grid-column: 1 / -1; }
+.problem .plate { margin-top: 8svh; }
+.kids { color: var(--paper) !important; font-weight: 600; }
+
+
+/* B03 proof: the numbers big, straight on the campus, while the gate is rebuilt */
+.proof { padding-top: 3svh; display: grid; justify-items: start; gap: 3svh; }
+.big { padding: 10px 18px 14px; }
+.plate .num-xl, .plate .num-l { font: 700 1px/0.9 var(--f-display); letter-spacing: -0.05em; color: var(--gold-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plate .num-xl { font-size: min(26vw, 9rem); }
+.plate .num-l { font-size: min(14vw, 6rem); }
+.big .num-l { margin-top: 22px; }
+.about { display: block; font: 600 var(--s-m)/1.2 var(--f-body); letter-spacing: 0; color: var(--paper); margin-bottom: 6px; }
+.big-lbl { font: 600 var(--s-m)/1.3 var(--f-body); color: var(--paper) !important; margin-top: 6px; }
+.note { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--gold); color: var(--paper) !important; max-width: 26em; }
+.minis { list-style: none; display: grid; gap: 10px; }
+.minis li { line-height: 1.35; }
+.minis b { display: block; font: 700 1.625rem/1.1 var(--f-display); letter-spacing: -0.02em; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+/* B04 and B05: our own course platform and our own CRM; the in-world screens carry the product */
+.courses .minis, .crm #b05-more { margin-top: 6svh; }
+/* B06 the switch-over, while the last tools flip */
+.switch { padding-top: 6svh; }
+.switch h2 > span { display: block; }
+.switch .warn { margin-top: 14px; }
+
+/* B07 arrival: the gate holds the screen on its own, then the door sign lights up as the action */
+#b07 { padding: 0; }
+.arrive-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; --arr: 1; margin-top: 8svh; }
+.arrive-stage::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 42%; background: linear-gradient(180deg, rgba(14, 17, 21, 0.95) 0%, rgba(14, 17, 21, 0.86) 60%, rgba(14, 17, 21, 0) 100%); pointer-events: none; opacity: var(--arr); }
+.arrive-stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 27%; background: linear-gradient(0deg, rgba(14, 17, 21, 0.96) 0%, rgba(14, 17, 21, 0.84) 60%, rgba(14, 17, 21, 0) 100%); pointer-events: none; opacity: var(--arr); }
+.arrive-top, .arrive-foot { opacity: var(--arr); }
+.arrive-top { transform: translateY(calc((1 - var(--arr)) * 14px)); }
+.arrive-top { position: relative; z-index: 1; padding: calc(var(--head) + 14px) var(--gut) 0; max-width: 36rem; }
+.arrive-top h2 { font: 700 var(--s-l)/1.08 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; }
+.arrive-top p { margin-top: 8px; color: var(--paper); }
+.btn-sign { position: absolute; z-index: 2; left: var(--sign-x); top: var(--sign-y); transform: translate(-50%, -50%); width: min(264px, 72vw); min-height: 60px; padding: 0 18px; border-radius: 8px; background: linear-gradient(180deg, #f5d273 0%, #e8bd4f 100%); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 26px -14px rgba(0, 0, 0, 0.9); }
+.btn-sign:hover { background: linear-gradient(180deg, #f8da86 0%, #edc55c 100%); }
+.btn-sign:focus-visible { opacity: 1 !important; }
+html.sign-live .btn-sign { position: fixed; }
+.arrive-foot { position: absolute; z-index: 1; inset: auto 0 0 0; padding: 0 var(--gut) calc(16px + env(safe-area-inset-bottom)); max-width: 36rem; }
+.arrive-foot p { color: var(--paper); }
+.arrive-foot .ask { margin-bottom: 4px; }
+.arrive-foot .fine { margin-top: 6px; color: var(--soft); }
+
+/* The action stays one tap away on a phone */
+.ctabar { position: fixed; inset: auto 0 0 0; z-index: 25; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: #0c0f13; border-top: 1px solid var(--line); transition: transform 0.3s ease; }
+.ctabar .btn { width: 100%; }
+html.js .ctabar:not(.is-on) { transform: translateY(110%); }
+
+@media (min-width: 768px) {
+  :root { --gut: max(28px, 5vw); --head: 72px; }
+  .brand-name { display: inline; }
+  .top .top-cta { display: inline-flex; min-height: 44px; padding: 0 16px; }
+  .ctabar { display: none; }
+  .card { max-width: 30rem; }
+  .hero::before { height: 100%; width: 60%; background: linear-gradient(90deg, rgba(14, 17, 21, 0.95) 0%, rgba(14, 17, 21, 0.88) 58%, rgba(14, 17, 21, 0) 100%); }
+  .hero-copy { padding-top: 6svh; }
+  .own-band { width: fit-content; margin-right: 0; padding-right: 0.3em; }
+  .hero-more { margin-top: 6svh; max-width: 34rem; }
+  .arrive-stage::before { height: 100%; width: 46%; background: linear-gradient(90deg, rgba(14, 17, 21, 0.93) 0%, rgba(14, 17, 21, 0.84) 60%, rgba(14, 17, 21, 0) 100%); }
+  .arrive-stage::after { height: 30%; }
+  .arrive-top { max-width: 30rem; padding-top: calc(var(--head) + 8svh); }
+}
+@media (min-width: 768px) and (min-aspect-ratio: 13/10) {
+  :root { --sign-x: 62%; --sign-y: 64%; }
+}
+/* First paint: each beat's planned span (from the plan config), until the core sets --span itself. */
+#b01 { --span: 135; } #b02 { --span: 108; } #b03 { --span: 150; } #b04 { --span: 170; } #b05 { --span: 150; } #b06 { --span: 120; } #b07 { --span: 108; } #b08 { --span: 160; } #b09 { --span: 163; } #b10 { --span: 162; } #b11 { --span: 160; } #b12 { --span: 103; } #b13 { --span: 91; } #b14 { --span: 170; }
+@media (min-width: 768px) { #b01 { --span: 100; } #b02 { --span: 100; } #b03 { --span: 130; } #b04 { --span: 150; } #b05 { --span: 150; } #b06 { --span: 120; } #b07 { --span: 108; } #b08 { --span: 160; } #b09 { --span: 148; } #b10 { --span: 134; } #b11 { --span: 142; } #b12 { --span: 106; } #b13 { --span: 86; } #b14 { --span: 104; } }
+@media (prefers-reduced-motion: reduce) {
+  .backdrop { display: none; }
+  .arrive-stage { position: relative; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+  .btn-sign { position: relative; left: auto; top: auto; transform: none; margin: 20px var(--gut) 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+/* Past the campus: the tally has said all it can (the receipt keeps its own count) */
+.tally { transition: opacity 0.3s ease, visibility 0.3s; }
+html.tail-on .tally { opacity: 0; visibility: hidden; }
+html.close-seen .ctabar { transform: translateY(110%); }
+</style>
+<!-- The ending's look (the receipt and the cross-it-out close), far below the first screen: never holds up the first paint -->
+<link href="asset%201/tail.css" media="all" rel="stylesheet"/>
+<link href="asset%201/reconstruction.css" rel="stylesheet"/><link href="asset%201/campus-3d.css" rel="stylesheet"/><link rel="stylesheet" href="asset%201/editorial-blueprint.css"/><link rel="stylesheet" href="asset%201/second-fold.css"/><link rel="stylesheet" href="asset%201/content-system.css"/><link rel="stylesheet" href="asset%201/consolidated-content.css">
+<link rel="stylesheet" href="asset%201/ownership-studio.css"/>
+<link rel="stylesheet" href="asset%201/brand-campus.css"/>
+<link rel="stylesheet" href="asset%201/learning-studio.css"/>
+<link rel="stylesheet" href="asset%201/kinetic-ownership.css"/>
+<link rel="stylesheet" href="asset%201/architectural-rebuild.css"/>
+<link rel="stylesheet" href="asset%201/crm-editorial.css"/>
+<link rel="stylesheet" href="asset%201/reverse-compression.css"/>
+<link rel="stylesheet" href="asset%201/ownership-get.css"/>
+<link rel="stylesheet" href="asset%201/receipt-3d.css"/>
+<style>html body .gateway-legacy{display:none!important}html body #reconstructed-world,html body .world-poster{display:none!important}html body #gateway-journey{height:760vh;position:relative;display:block;padding:0;margin:0;background:#11161d;overflow:visible}html body .gateway-sticky{position:sticky;top:var(--gateway-header,64px);height:calc(100vh - var(--gateway-header,64px));height:calc(100dvh - var(--gateway-header,64px));width:100%;overflow:hidden}#gateway-frame{display:block;width:100%;height:100%;border:0;background:#11161d}html.gateway-in-view #ctabar{display:none!important}</style></head>
+<body>
+<canvas aria-hidden="true" id="reconstructed-world"></canvas>
+<div class="world-poster" aria-hidden="true"><picture><source media="(max-aspect-ratio: 9/10)" srcset="asset%202/world-rent-tall.webp"/><img src="asset%202/world-rent-wide.webp" alt="" fetchpriority="high"/></picture></div>
+<a class="skip" href="#story">Skip to the content</a>
+
+<header class="top">
+<a aria-label="Kivi Media, back to the top" class="brand" href="#gateway-journey">
+<svg aria-hidden="true" class="mark" focusable="false" viewbox="0 0 64 33">
+<defs>
+<lineargradient id="km-k" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f6d67f"></stop><stop offset="1" stop-color="#c99629"></stop></lineargradient>
+<lineargradient id="km-m" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#9fe0ea"></stop><stop offset="1" stop-color="#3f9fb0"></stop></lineargradient>
+</defs>
+<polygon fill="url(#km-k)" points="0,33 9,33 9,24 11.1,24 11.1,33 30,33 15.6,16.5 30,0 11.1,0 11.1,9 9,9 9,0 0,0"></polygon>
+<polygon fill="url(#km-m)" points="34,33 47.9,33 47.9,23.4 50.1,23.4 50.1,33 64,33 64,0 49,15 34,0"></polygon>
+</svg>
+<span class="brand-name">Kivi Media</span>
+</a>
+<p aria-label="Our tools: 22 rented, 0 owned" class="tally" id="tally" role="img" title="Rent: the subscriptions we used to pay for. Own: rebuilt as software we own."><span class="t-rent">Rent <b id="n-rent">22</b></span><span class="t-own">Own <b id="n-own">0</b></span></p>
+<a class="btn btn-gold top-cta" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map</a>
+</header>
+<main data-scroll3d-stage="" id="story" tabindex="-1">
+<section id="gateway-journey" aria-label="The ownership journey"><div class="gateway-sticky"><iframe id="gateway-frame" title="Cinematic architectural campus ownership journey" src="gateway-campus.html" scrolling="no"></iframe></div></section><div hidden inert class="gateway-legacy"><section aria-labelledby="h-hero" class="wp hero" data-beat="B01" data-mark="" data-w="0" id="b01" style="--span: 100;">
+
+<div class="hero-first-fold">
+<div class="hero-copy">
+<div class="editorial-index" aria-hidden="true"><span>01 / THE OWNERSHIP JOURNEY</span><i></i></div>
+<h1 id="h-hero"><span class="h-stop">Stop renting your school's software.</span> <span class="own-band">Own it.</span></h1>
+<p class="lead">We moved our own schools off 22 software subscriptions. Now we do it for yours.</p>
+<a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus" id="hero-cta">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+<ul class="strip">
+<li><strong>22</strong><small>Subscriptions cut</small></li>
+<li><strong>$14,500</strong><small>About this much a year off our own fees</small></li>
+<li><strong>29 min</strong><small>Switch-over</small></li>
+</ul>
+<p class="tally-note"><b>Rent 22</b> up top = the subscriptions we cut.</p>
+</div>
+</div>
+<div class="hero-more second-fold" id="ownership-fold">
+  <div class="ownership-copy">
+    <p class="ownership-intro">Kivi Media rebuilds all of your software from scratch: <span>course platform, CRM, email, memberships, booking.</span></p>
+    <p class="ownership-statement"><span class="ownership-prefix">Your business</span> <strong><span>owns</span> <span>every line</span> <span>of it.</span></strong></p>
+    <p class="ownership-promises"><span>We do the work.</span> <span>Your students notice nothing.</span></p>
+    <div class="ownership-action">
+      <p class="ownership-question"><strong>Want to see what your software costs you every year?</strong></p>
+      <a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+    </div>
+  </div>
+</div>
+</section>
+<section aria-labelledby="unified-b02" class="wp problem" data-beat="B02" data-end="b02-card b02-pain" data-mark="" data-w="0.7" id="b02" style="--span: 100;">
+<div aria-hidden="true" class="card legacy-layout-slot" data-reveal="" id="b02-card" inert="">
+<h2 id="h-problem">You run a school. You also pay rent to a pile of software companies.</h2>
+<ul class="rentlist">
+<li>The course platform</li><li>The CRM</li><li>The email tool</li><li>The membership plugin</li><li>The booking tool</li><li>The form builder</li><li class="wide">The connectors that glue them all together</li>
+</ul>
+<p class="warn">Every month, you pay. Every renewal, they raise the price.</p>
+</div>
+<div aria-hidden="true" class="plate legacy-layout-slot" data-reveal="" id="b02-pain" inert="">
+<p>A plugin update breaks a lesson the night before class. Your student records sit with five different vendors. The one feature your team keeps asking for? Your platform will never build it.</p>
+<p class="kids">And some of those student records belong to kids.</p>
+<p class="warn">AI-powered cyber attacks are coming in 2027. Right now, your students' data lives on software you don't control.</p>
+<div class="act">
+<p class="ask">How much are you paying for software you'll never own?</p>
+<a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+</div>
+</div>
+<div class="unified-overlay unified-left"><article class="unified-panel" data-reveal><h2 id="unified-b02">You run a school. <em>Why keep renting your software?</em></h2><p>Every month, you pay for the tools that keep your school running.</p><ul class="unified-list"><li>Course platform</li><li>CRM</li><li>Email tools</li><li>Membership plugins</li><li>Booking tools</li><li>Form builders</li><li>Software connectors</li></ul><p>Subscription costs rise, plugin updates can disrupt lessons, and your student records, including children’s records, are scattered across vendors. The features your team needs may never arrive.</p><p>Your school depends on software you cannot fully control, exposing your data and operations to cybersecurity risks.</p><div class="unified-action"><p class="ask">How much are you paying for software you'll never own?</p><a class="btn btn-gold" data-cta href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span class="arr" aria-hidden="true"></span></a></div></article></div></section>
+<section aria-labelledby="unified-b03" class="wp proof" data-beat="B03" data-end="b03-head b03-nums b03-end" data-mark="" data-w="2.3" id="b03" style="--span: 130;">
+<div aria-hidden="true" class="plate legacy-layout-slot" data-reveal="" id="b03-head" inert="">
+<h2 id="h-proof">We don't ask you to go first. We went first.</h2>
+<p>Kivi Media runs its own online schools: <strong>Kids Entertainer Academy</strong> (279 courses, 68 membership levels) and <strong>Balloon Artist College</strong>. In 2026, we moved them off rented software.</p>
+</div>
+<div aria-hidden="true" class="mark0" data-mark="" data-mark-at="0.9" data-w="2.95"></div>
+<div aria-hidden="true" class="plate big legacy-layout-slot" data-reveal="" id="b03-nums" inert="">
+<p class="num-xl"><span data-count="22">22</span></p>
+<p class="big-lbl">software subscriptions cut, replaced with software we own</p>
+<p class="num-l"><span class="about">About</span>$<span data-count="14500">14,500</span></p>
+<p class="big-lbl">a year in fees gone from our own costs</p>
+<p class="note">Our number, from 2026, not a promise about yours. Yours might be higher.</p>
+</div>
+<div aria-hidden="true" class="mark0" data-mark="" data-mark-at="0.4" data-w="3.75"></div>
+<div aria-hidden="true" class="plate legacy-layout-slot" data-reveal="" id="b03-end" inert="">
+<div class="act">
+<p class="ask">Want the same result for your school?</p>
+<a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+</div>
+</div>
+<div class="unified-overlay unified-right"><article class="unified-panel" data-reveal><h2 id="unified-b03">We don’t ask you to go first. <em>We went first.</em></h2><p>In 2026, Kivi Media moved its own online schools off rented software and replaced it with software we own.</p><p><strong>Kids Entertainer Academy</strong> — 279 courses and 68 membership levels — and <strong>Balloon Artist College</strong>.</p><div class="unified-metrics"><div><b><span data-count="22">22</span></b><p>Software subscriptions eliminated</p></div><div><b>$<span data-count="14500">14,500</span></b><p>Approximate annual savings</p></div></div><p class="unified-note">These are our own results from 2026, not a guarantee of your savings. Yours might be higher.</p><div class="unified-action"><p class="ask">Want the same result for your school?</p><a class="btn btn-gold" data-cta href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span class="arr" aria-hidden="true"></span></a></div></article></div></section>
+<section aria-labelledby="unified-b04" class="wp courses" data-beat="B04" data-end="b04-card b04-minis" data-mark="" data-w="3.98" id="b04" style="--span: 150;">
+<div class="hold" style="--h: 22svh;">
+<div aria-hidden="true" class="card stick legacy-layout-slot" data-reveal="" id="b04-card" inert="">
+<h2 id="h-courses">Our own course platform.</h2>
+<p>Our school ran on LearnDash and LifterLMS. We rebuilt it as KM Learn, a course platform we own. Every student, every lesson and every completion came with us.</p>
+</div>
+</div>
+<div aria-hidden="true" class="mark0" data-mark="" data-mark-at="0.75" data-w="4.95"></div>
+<ul aria-hidden="true" class="plate minis legacy-layout-slot" data-reveal="" id="b04-minis" inert="">
+<li><b><span data-count="35">35</span> seconds</b>after a new buyer paid, they had their login and their course was open</li>
+<li><b><span data-count="4.2" data-dec="1">4.2</span> million</b>"who may open this lesson" checks compared, old against new. <strong>Zero differences.</strong></li>
+</ul>
+<div aria-hidden="true" class="mark0" data-mark="" data-mark-at="0.5" data-w="5.35"></div>
+<div class="unified-overlay unified-left"><article class="unified-panel" data-reveal><h2 id="unified-b04">Our own <em>course platform.</em></h2><p>We replaced LearnDash and LifterLMS with KM Learn, a course platform we own. Every student, every lesson and every completion came with us.</p><div class="unified-metrics"><div><b><span data-count="35">35</span> sec</b><p>From payment to login and course access for a new buyer.</p></div><div><b><span data-count="4.2" data-dec="1">4.2</span>M</b><p>Lesson-access checks compared between the old and new platforms.</p></div></div><h3><em>Zero differences.</em></h3></article></div></section>
+<section aria-labelledby="unified-b05" class="wp crm" data-beat="B05" data-end="b05-head b05-more" data-mark="" data-w="6.95" id="b05" style="--span: 150;">
+<div class="hold" style="--h: 20svh;">
+<div aria-hidden="true" class="card stick legacy-layout-slot" data-reveal="" id="b05-head" inert="">
+<h2 id="h-crm">Our own CRM.</h2>
+<p>We moved off Keap. Our contacts, emails and automations now run on KM Hub, a CRM we own.</p>
+</div>
+</div>
+<div aria-hidden="true" class="mark0" data-mark="" data-mark-at="0.75" data-w="7.95"></div>
+<div aria-hidden="true" class="plate legacy-layout-slot" data-reveal="" id="b05-more" inert="">
+<p>We've already rebuilt Keap, Drip, Mailchimp, ActiveCampaign, Memberium, WP Fusion, LearnDash and LifterLMS, plus a few dozen plugins and sites for our clients.</p>
+</div>
+<div aria-hidden="true" class="mark0" data-mark="" data-mark-at="0.5" data-w="8.3"></div>
+<div class="unified-overlay unified-right"><article class="unified-panel" data-reveal><h2 id="unified-b05">Our own <em>CRM.</em></h2><p>We replaced Keap with KM Hub, a CRM we own that manages our contacts, emails and automations.</p><h3>Software we’ve already rebuilt</h3><ul class="unified-list"><li>Keap</li><li>Drip</li><li>Mailchimp</li><li>ActiveCampaign</li><li>Memberium</li><li>WP Fusion</li><li>LearnDash</li><li>LifterLMS</li></ul><p>Along with a few dozen plugins and sites for our clients.</p></article></div></section>
+<section aria-labelledby="h-switch" class="wp switch" data-beat="B06" data-end="b06-card" data-mark="" data-w="9.1" id="b06" style="--span: 120;">
+<div class="plate big" data-reveal="" id="b06-card">
+<h2 id="h-switch"><span class="num-xl"><span data-count="29">29</span></span> <span class="big-lbl">minutes to switch our schools over, 39 days after we approved the plan</span></h2>
+<p class="warn">Every member and every course moved. Our members noticed nothing.</p>
+</div>
+<div aria-hidden="true" class="mark0" data-mark="" data-mark-at="0.6" data-w="10.2"></div>
+<div aria-hidden="true" class="mark0" data-mark="" data-mark-at="0.2" data-w="10.35"></div>
+</section>
+<section aria-labelledby="h-arrive" class="arrive" data-beat="B07" data-mark="" data-mark-at="1" data-w="10.5" data-world-end="" id="b07" style="--span: 108;">
+<div class="arrive-stage" id="arrive-stage">
+
+<div class="arrive-top">
+<h2 id="h-arrive"><span class="arrive-highlight">22 subscriptions cut.</span> Every one replaced with software we own.</h2>
+<p>That's our school. Now, yours.</p>
+</div>
+<a class="btn btn-sign" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus" id="sign-cta">Request my free stack map</a>
+<div class="arrive-foot receipt-question-spacer" aria-hidden="true">
+<p class="ask">What does your school pay for software every month?</p>
+</div>
+</div>
+</section></div>
+<!-- The ending (Ziv, 02-Dec-2026): the rent-or-own receipt rises over the finished campus, then the cross-it-out ending.
+     Each part keeps its own page's look, scoped under its wrapper (campus/tail.css), and its motion in campus/tail.js. -->
+<div class="oys-tear" id="tail">
+<section aria-labelledby="receipt-heading" class="tear receipt-3d" data-beat="B08" data-scene="" id="tear" style="--span: 420;">
+<div class="receipt-stage" data-stage="">
+  <div class="receipt-frame">
+    <div class="receipt-copy">
+      <p class="receipt-question">What does your school pay for software every month?</p>
+      <h2 id="receipt-heading"><span>Tear off every line.</span> <span class="receipt-accent">Make it yours.</span></h2>
+      <div class="receipt-legend" aria-hidden="true"><span><i></i>Software rent</span><span><i class="receipt-aqua"></i>Ownership</span></div>
+      <div class="receipt-subline" aria-hidden="true"></div>
+      <div class="receipt-progressmeta" id="receipt-resolved" aria-hidden="true">00 / 08 entries resolved</div>
+    </div>
+    <div class="receipt-visual" id="receipt-visual">
+      <canvas aria-hidden="true" id="receipt-scene"></canvas>
+      <div class="receipt-fallback" id="receipt-fallback" aria-hidden="true"></div>
+      <div class="receipt-accessible" id="receipt-accessible"><table><caption>Kivi Media</caption><thead><tr><th scope="col">Software category</th><th scope="col">Software rent</th><th scope="col">Ownership</th></tr></thead><tbody><tr><th scope="row">Courses (the course platform)</th><td>Due</td><td>Yours</td></tr>
+<tr><th scope="row">CRM</th><td>Due</td><td>Yours</td></tr>
+<tr><th scope="row">Email (the email tool)</th><td>Due</td><td>Yours</td></tr>
+<tr><th scope="row">Memberships (the membership plugin)</th><td>Due</td><td>Yours</td></tr>
+<tr><th scope="row">Booking (the booking tool)</th><td>Due</td><td>Yours</td></tr>
+<tr><th scope="row">Forms (the form builder)</th><td>Due</td><td>Yours</td></tr>
+<tr><th scope="row">Connectors</th><td>Due</td><td>Built in</td></tr>
+<tr><th scope="row">Renewal</th><td>Higher</td><td>None</td></tr></tbody></table></div>
+    </div>
+  </div>
+  <div class="receipt-rail" aria-hidden="true"><i id="receipt-bar"></i></div>
+</div>
+</section>
+</div>
+<section id="learning-studio" aria-labelledby="learning-studio-heading">
+ <div class="lg-stage">
+  <div class="lg-copy"><p class="lg-kicker">Built for our own school</p><h2 id="learning-studio-heading">A guide that <em>reads every lesson.</em></h2><p class="lg-description">And points each student to the exact ones that help.</p></div>
+  <div class="lg-visual"><div class="guide-scene"><div class="device-group" id="lg-folio-object">
+<div class="object-shadow"></div>
+<div class="book-base"></div><div class="book-pages"></div><div class="book-spine"></div><div class="folio-depth folio-right-edge"></div><div class="folio-depth folio-top-edge"></div><div class="folio-depth folio-bottom-edge"></div>
+
+<div class="device" id="lg-folio-screen"><img alt="Kids Entertainer Academy Learning Guide interface, without navigation controls" class="folio-crisp-ui" src="asset%202/folio-guide-ui.svg"/><div class="device-reflection"></div><div class="kt-tablet-black" aria-hidden="true"></div></div>
+<div class="folio-cover" id="lg-folio-cover"><div class="folio-front"><div class="foil-mark">K<span>M</span></div><div class="foil-title">Learning<br/>Guide</div><div class="foil-line"></div><div class="kt-cover-portal-shade" aria-hidden="true"></div></div><div class="folio-inner-board"></div><div class="folio-inner"><div class="inner-kicker">Learning Guide</div><div class="inner-question" id="lg-folio-question"><small>TRY ASKING</small>How do I get more birthday party bookings?</div><div class="inner-steps"><div class="inner-step"><b>01</b>Read every KEA lesson</div><div class="inner-step"><b>02</b>Find relevant lessons</div><div class="inner-step"><b>03</b>Point students to the exact ones that help</div></div></div></div>
+</div></div><div class="edge" aria-hidden="true"></div></div>
+ </div>
+</section>
+<div class="oys-own">
+<section aria-labelledby="tn-h" class="own turn kinetic-ownership" data-beat="B09" id="turn"><div class="kt-journey"><div class="kt-stage"><div class="kt-backdrop" aria-hidden="true"></div><div aria-label="What if you owned it instead?" class="kt-scene" data-kind="intro" id="kt-intro" style="--accent:#f0c75a;--outline:#62b8c5"><div class="kt-ambient"></div><div class="kt-content"><h2 aria-label="What if you owned it instead?" class="kt-title" id="tn-h"><span class="kt-mask"><span aria-hidden="true" class="kt-line" data-ratio="0.57"><span class="kt-word"><span class="kt-letter">W</span><span class="kt-letter">h</span><span class="kt-letter">a</span><span class="kt-letter">t</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">i</span><span class="kt-letter">f</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">y</span><span class="kt-letter">o</span><span class="kt-letter">u</span></span></span></span><span class="kt-mask"><span aria-hidden="true" class="kt-line accent" data-ratio="1.0"><span class="kt-word"><span class="kt-letter">o</span><span class="kt-letter">w</span><span class="kt-letter">n</span><span class="kt-letter">e</span><span class="kt-letter">d</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">i</span><span class="kt-letter">t</span></span></span></span><span class="kt-mask"><span aria-hidden="true" class="kt-line" data-ratio="0.57"><span class="kt-word"><span class="kt-letter">i</span><span class="kt-letter">n</span><span class="kt-letter">s</span><span class="kt-letter">t</span><span class="kt-letter">e</span><span class="kt-letter">a</span><span class="kt-letter">d</span><span class="kt-letter">?</span></span></span></span></h2><p class="kt-copy">We rebuild every tool you pay for as one set of software that belongs to your business. Built from scratch. Built for the way your school runs.</p></div></div><div aria-label="No more license fees." class="kt-scene" data-kind="normal" id="kt-fees" style="--accent:#f0c75a;--outline:#f0c75a"><div class="kt-ambient"></div><div aria-hidden="true" class="outline-layer"><div class="outline-word">license fees.</div></div><div class="kt-content"><h3 aria-label="No more license fees." class="kt-title"><span class="kt-mask"><span aria-hidden="true" class="kt-line" data-ratio="0.73"><span class="kt-word"><span class="kt-letter">N</span><span class="kt-letter">o</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">m</span><span class="kt-letter">o</span><span class="kt-letter">r</span><span class="kt-letter">e</span></span></span></span><span class="kt-mask"><span aria-hidden="true" class="kt-line accent" data-ratio="1"><span class="kt-word"><span class="kt-letter">l</span><span class="kt-letter">i</span><span class="kt-letter">c</span><span class="kt-letter">e</span><span class="kt-letter">n</span><span class="kt-letter">s</span><span class="kt-letter">e</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">f</span><span class="kt-letter">e</span><span class="kt-letter">e</span><span class="kt-letter">s</span><span class="kt-letter">.</span></span></span></span></h3><p class="kt-copy">Say goodbye to the monthly bills and the renewal increases.</p></div></div><div aria-label="New features become easy." class="kt-scene" data-kind="normal" id="kt-features" style="--accent:#62b8c5;--outline:#62b8c5"><div class="kt-ambient"></div><div aria-hidden="true" class="outline-layer"><div class="outline-word">become easy.</div></div><div class="kt-content"><h3 aria-label="New features become easy." class="kt-title"><span class="kt-mask"><span aria-hidden="true" class="kt-line" data-ratio="0.84"><span class="kt-word"><span class="kt-letter">N</span><span class="kt-letter">e</span><span class="kt-letter">w</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">f</span><span class="kt-letter">e</span><span class="kt-letter">a</span><span class="kt-letter">t</span><span class="kt-letter">u</span><span class="kt-letter">r</span><span class="kt-letter">e</span><span class="kt-letter">s</span></span></span></span><span class="kt-mask"><span aria-hidden="true" class="kt-line accent" data-ratio="1"><span class="kt-word"><span class="kt-letter">b</span><span class="kt-letter">e</span><span class="kt-letter">c</span><span class="kt-letter">o</span><span class="kt-letter">m</span><span class="kt-letter">e</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">e</span><span class="kt-letter">a</span><span class="kt-letter">s</span><span class="kt-letter">y</span><span class="kt-letter">.</span></span></span></span></h3><p class="kt-copy">Any feature your team has dreamed of, we can build, because our AI-built code plugs into anything you already have.</p></div></div><div aria-label="Safer." class="kt-scene" data-kind="short" id="kt-safer" style="--accent:#e7ebef;--outline:#62b8c5"><div class="kt-ambient"></div><div aria-hidden="true" class="outline-layer"><div class="outline-word">Safer.</div></div><div class="kt-content"><h3 aria-label="Safer." class="kt-title"><span class="kt-mask"><span aria-hidden="true" class="kt-line accent" data-ratio="1"><span class="kt-word"><span class="kt-letter">S</span><span class="kt-letter">a</span><span class="kt-letter">f</span><span class="kt-letter">e</span><span class="kt-letter">r</span><span class="kt-letter">.</span></span></span></span></h3><p class="kt-copy">Nobody invests in hacking software only one school uses. A service used by ten thousand companies needs only one breach. Built to protect your business from the AI-powered attacks coming in 2027.</p></div></div><div aria-label="Yours." class="kt-scene" data-kind="short" id="kt-yours" style="--accent:#62b8c5;--outline:#62b8c5"><div class="kt-ambient"></div><div aria-hidden="true" class="outline-layer"><div class="outline-word">Yours.</div></div><div class="kt-content"><h3 aria-label="Yours." class="kt-title"><span class="kt-mask"><span aria-hidden="true" class="kt-line accent" data-ratio="1"><span class="kt-word"><span class="kt-letter">Y</span><span class="kt-letter" data-portal-letter="true">o</span><span class="kt-letter">u</span><span class="kt-letter">r</span><span class="kt-letter">s</span><span class="kt-letter">.</span></span></span></span></h3><p class="kt-copy">Your code, your data, your rules.</p></div></div><div aria-label="Built for you. Owned by you." class="kt-scene" data-kind="final" id="kt-finale" style="--accent:#62b8c5;--outline:#62b8c5"><div class="kt-ambient"></div><div class="kt-content"><h3 aria-label="Built for you. Owned by you." class="kt-title"><span class="kt-mask"><span aria-hidden="true" class="kt-line" data-ratio="1"><span class="kt-word"><span class="kt-letter">B</span><span class="kt-letter">u</span><span class="kt-letter">i</span><span class="kt-letter">l</span><span class="kt-letter">t</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">f</span><span class="kt-letter">o</span><span class="kt-letter">r</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">y</span><span class="kt-letter">o</span><span class="kt-letter">u</span><span class="kt-letter">.</span></span></span></span><span class="kt-mask"><span aria-hidden="true" class="kt-line accent" data-ratio="1"><span class="kt-word"><span class="kt-letter">O</span><span class="kt-letter">w</span><span class="kt-letter">n</span><span class="kt-letter">e</span><span class="kt-letter">d</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">b</span><span class="kt-letter">y</span></span><span class="kt-space"> </span><span class="kt-word"><span class="kt-letter">y</span><span class="kt-letter">o</span><span class="kt-letter">u</span><span class="kt-letter">.</span></span></span></span></h3><div class="final-copy"><p class="kt-copy">And the best part: the new system is always better than the one you have now, with features that make your team’s dreams come true.</p><p class="kt-copy">You don’t learn a new tool. You don’t follow a guide. We do all of it for you.</p></div><div class="final-cta"><p class="cta-q">Ready to stop paying rent on your own school?</p><a class="btn btn-gold kt-cta" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a></div></div></div></div></div></section>
+<section aria-labelledby="lms-h" class="own lms architectural-rebuild" data-beat="B10" id="lms" style="--span: 134;">
+<div class="ar-journey"><div class="ar-stage"><div class="ar-shell">
+<div class="ar-intro"><h2 class="lms-h" id="lms-h"><span>Your course platform,</span><strong>rebuilt.</strong></h2><p class="lead">Whatever runs your lessons today, we rebuild it as your own course platform. Every student, every lesson, every completion and every certificate comes with you.</p><p class="legend"><b>Struck in gold:</b> already replaced in our own schools. Everything else on this list, we rebuild for you.</p></div>
+<div class="ar-model" aria-hidden="true"><div class="ws-scene"><div class="ws-reflection"></div><div class="ws-ground"></div><div class="ws-stand"></div><div class="ws-foot"></div><div class="ws-monitor"><div class="ws-display"><div class="ws-grid"><div class="ws-ui ws-ui-0"><div class="ws-kpi"><span class="ws-kpi-ico" aria-hidden="true">▶</span><div class="ws-kpi-copy"><span class="ws-kpi-label">Courses</span><strong class="ws-kpi-stat">24</strong><span class="ws-kpi-sub">Published courses</span></div></div></div><div class="ws-ui ws-ui-1"><div class="ws-kpi"><span class="ws-kpi-ico" aria-hidden="true">◎</span><div class="ws-kpi-copy"><span class="ws-kpi-label">Students</span><strong class="ws-kpi-stat">1,286</strong><span class="ws-kpi-sub">Active learners</span></div></div></div><div class="ws-ui ws-ui-2"><div class="ws-kpi"><span class="ws-kpi-ico" aria-hidden="true">≋</span><div class="ws-kpi-copy"><span class="ws-kpi-label">Memberships</span><strong class="ws-kpi-stat">3</strong><span class="ws-kpi-sub">Membership plans</span></div></div></div><div class="ws-ui ws-ui-3"><div class="ws-kpi"><span class="ws-kpi-ico" aria-hidden="true">▮</span><div class="ws-kpi-copy"><span class="ws-kpi-label">Progress</span><strong class="ws-kpi-stat">78%</strong><span class="ws-kpi-sub">Average completion</span></div></div></div></div></div><div class="ws-chin"></div></div><div class="ws-panel" data-panel="0"><div class="ws-ui ws-ui-0"><div class="ws-kpi"><span class="ws-kpi-ico" aria-hidden="true">▶</span><div class="ws-kpi-copy"><span class="ws-kpi-label">Courses</span><strong class="ws-kpi-stat">24</strong><span class="ws-kpi-sub">Published courses</span></div></div></div></div><div class="ws-panel" data-panel="1"><div class="ws-ui ws-ui-1"><div class="ws-kpi"><span class="ws-kpi-ico" aria-hidden="true">◎</span><div class="ws-kpi-copy"><span class="ws-kpi-label">Students</span><strong class="ws-kpi-stat">1,286</strong><span class="ws-kpi-sub">Active learners</span></div></div></div></div><div class="ws-panel" data-panel="2"><div class="ws-ui ws-ui-2"><div class="ws-kpi"><span class="ws-kpi-ico" aria-hidden="true">≋</span><div class="ws-kpi-copy"><span class="ws-kpi-label">Memberships</span><strong class="ws-kpi-stat">3</strong><span class="ws-kpi-sub">Membership plans</span></div></div></div></div><div class="ws-panel" data-panel="3"><div class="ws-ui ws-ui-3"><div class="ws-kpi"><span class="ws-kpi-ico" aria-hidden="true">▮</span><div class="ws-kpi-copy"><span class="ws-kpi-label">Progress</span><strong class="ws-kpi-stat">78%</strong><span class="ws-kpi-sub">Average completion</span></div></div></div></div></div></div>
+<div class="ar-directory"><div class="ar-stack"><div class="ar-group" data-module="0"><h3 class="grp">WordPress course plugins</h3><ul class="names">
+<li class="sl done"><span class="nm">LearnDash</span><span class="sr-only"> (already replaced in our own school)</span><svg aria-hidden="true" class="pen" focusable="false" viewbox="0 0 251 36"><path d="M-1.2 17.4 C12.1 17.5 25.4 17.0 38.7 17.2 C52.0 17.3 65.3 15.5 78.5 15.6 C91.8 16.1 105.1 14.8 118.4 15.1 q1.2 -0.3 -0.8 1.8" pathlength="1"></path></svg></li>
+<li class="sl done"><span class="nm">LifterLMS</span><span class="sr-only"> (already replaced in our own school)</span><svg aria-hidden="true" class="pen" focusable="false" viewbox="0 0 251 36"><path d="M-1.2 17.6 C11.0 17.0 23.2 17.7 35.4 17.0 C47.5 17.1 59.7 15.3 71.9 15.9 C84.1 16.3 96.3 16.7 108.5 16.3 q1.2 -0.3 -0.8 1.8" pathlength="1"></path></svg></li>
+<li class="sl"><span class="nm">Tutor LMS</span></li>
+<li class="sl"><span class="nm">LearnPress</span></li>
+<li class="sl"><span class="nm">Sensei LMS</span></li>
+<li class="sl"><span class="nm">MasterStudy LMS</span></li>
+<li class="sl"><span class="nm">MemberPress Courses</span></li>
+<li class="sl"><span class="nm">AccessAlly</span></li>
+<li class="sl"><span class="nm">Thrive Apprentice</span></li>
+</ul></div><div class="ar-group" data-module="1"><h3 class="grp">Membership plugins</h3><ul class="names">
+<li class="sl done"><span class="nm">Memberium</span><span class="sr-only"> (already replaced in our own school)</span><svg aria-hidden="true" class="pen" focusable="false" viewbox="0 0 251 36"><path d="M-1.2 17.8 C13.6 18.1 28.4 15.9 43.3 16.6 C58.1 16.6 72.9 16.2 87.7 16.1 C102.5 15.6 117.3 14.9 132.2 15.1 q1.2 -0.3 -0.8 1.8" pathlength="1"></path></svg></li>
+<li class="sl"><span class="nm">MemberPress</span></li>
+<li class="sl"><span class="nm">Paid Memberships Pro</span></li>
+<li class="sl"><span class="nm">Restrict Content Pro</span></li>
+<li class="sl"><span class="nm">WishList Member</span></li>
+<li class="sl"><span class="nm">BuddyBoss</span></li>
+</ul></div><div class="ar-group" data-module="2"><h3 class="grp">Hosted course platforms</h3><ul class="names">
+<li class="sl"><span class="nm">Kajabi</span></li>
+<li class="sl"><span class="nm">Teachable</span></li>
+<li class="sl"><span class="nm">Thinkific</span></li>
+<li class="sl"><span class="nm">Podia</span></li>
+<li class="sl"><span class="nm">LearnWorlds</span></li>
+<li class="sl"><span class="nm">Skool</span></li>
+<li class="sl"><span class="nm">Circle</span></li>
+<li class="sl"><span class="nm">Mighty Networks</span></li>
+</ul></div><div class="ar-group" data-module="3"><h3 class="grp">School systems</h3><ul class="names">
+<li class="sl"><span class="nm">Moodle</span></li>
+</ul></div></div><div class="ar-index" aria-hidden="true"><span>01</span><i></i><span>04</span></div></div>
+<div class="ar-finale"><p class="lms-proof">When we replaced LearnDash and LifterLMS in our own school, we checked the new platform against <b>close to half a million member answers</b> before a single student moved.</p><div class="sec-cta">
+<p class="cta-q">Is your course platform on this list?</p>
+<a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+</div></div>
+<div class="ar-progress" aria-hidden="true"><i></i></div>
+</div></div></div></section>
+<section aria-labelledby="crm-h" class="own crm crm-editorial" data-beat="B11" id="crm" style="--span: 142;">
+<div class="crm-editorial-inner">
+<header class="crm-editorial-head">
+<h2 aria-label="Can you replace our CRM? Yes." id="crm-h">
+<span aria-hidden="true" class="crm-q">Can you replace our CRM?</span>
+<span aria-hidden="true" class="yes-wrap"><span class="yes">Yes.</span></span>
+</h2>
+</header><div class="crm-editorial-directory"><div class="crm-list-stage"><div class="crm-phase crm-phase-done">
+<h3 class="crm-sub crm-sub-done">Already rebuilt:</h3>
+<ul class="done-rows">
+<li class="in"><span class="q">Keap (Infusionsoft)</span><span class="a">Done.</span></li>
+<li class="in"><span class="q">Drip</span><span class="a">Done.</span></li>
+<li class="in"><span class="q">Mailchimp</span><span class="a">Done.</span></li>
+<li class="in"><span class="q">ActiveCampaign</span><span class="a">Done.</span></li>
+</ul>
+
+</div><div class="crm-phase crm-phase-rebuild"><h3 class="crm-sub crm-sub-rebuild">We rebuild:</h3>
+<ul class="two">
+<li>HubSpot</li><li>GoHighLevel</li><li>Ontraport</li><li>Kartra</li><li>Kit (ConvertKit)</li><li>ClickFunnels</li>
+<li>Salesforce</li><li>Pipedrive</li><li>Zoho CRM</li><li>Constant Contact</li><li>AWeber</li><li>MailerLite</li>
+<li>Brevo</li><li>HoneyBook</li><li>Dubsado</li><li>17hats</li>
+</ul>
+</div></div></div>
+<div class="crm-end">
+<p class="e-combo"><span class="e1">Don’t see yours?</span> <span class="e2">We can rebuild any CRM and any tool you use.</span></p>
+</div>
+<figure class="fig fig-hub crm-editorial-product">
+<img alt="KM Hub, our own CRM, open on Balloon Artist College: the menu with home, contacts, comms and sales, and an automation being built step by step." decoding="sync" height="573" loading="eager" src="asset%202/B07-our-crm.webp" width="1200"/>
+<figcaption><b>Our own CRM, running Balloon Artist College.</b> Contacts, emails and automations, on software we own.</figcaption>
+</figure>
+<div class="sec-cta crm-editorial-cta">
+<p class="cta-q">Want your contacts and emails on software you own?</p>
+<a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+</div>
+</div>
+</section>
+<section aria-labelledby="get-h" class="own get ownership-get" data-beat="B12" id="get" style="--span: 106;">
+<div class="ob-stage">
+<h2 id="get-h">What you get.</h2>
+<div class="ob-composition">
+<figure class="ob-object"><div class="ob-photo"><img class="ob-base" src="asset%202/ownership-briefcase/briefcase-dark.webp" width="1536" height="1024" alt="Open titanium ownership briefcase with a gold key, modular hardware, security lock, removable data archive and subscription documents." decoding="sync" loading="eager"/><div class="ob-part" data-ob-part="key" style="left:24.2839%;top:54.1992%;width:8.5286%;height:16.2109%"><img class="ob-patch" src="asset%202/ownership-briefcase/key-patch.webp" alt=""/><img class="ob-piece" src="asset%202/ownership-briefcase/key-part.webp" alt=""/></div><div class="ob-part" data-ob-part="modules" style="left:32.3568%;top:53.0273%;width:27.7995%;height:18.4570%"><img class="ob-patch" src="asset%202/ownership-briefcase/modules-patch.webp" alt=""/><img class="ob-piece" src="asset%202/ownership-briefcase/modules-part.webp" alt=""/></div><div class="ob-part" data-ob-part="drive" style="left:62.2396%;top:53.3203%;width:16.0807%;height:20.1172%"><img class="ob-patch" src="asset%202/ownership-briefcase/drive-patch.webp" alt=""/><img class="ob-piece" src="asset%202/ownership-briefcase/drive-part.webp" alt=""/></div><div class="ob-part" data-ob-part="papers" style="left:61.0677%;top:22.8516%;width:17.0573%;height:13.5742%"><img class="ob-patch" src="asset%202/ownership-briefcase/papers-patch.webp" alt=""/><img class="ob-piece" src="asset%202/ownership-briefcase/papers-part.webp" alt=""/></div><span class="ob-lock" aria-hidden="true"></span></div></figure>
+<svg class="ob-links" aria-hidden="true"></svg>
+<ul class="get-list ob-callouts"><li class="ob-callout" data-ob-callout="0"><b>You own it.</b><span>Your code, your data, your rules. No vendor can raise your price, change your plan or shut you out.</span></li><li class="ob-callout" data-ob-callout="1"><b>Better features.</b><span>The thing your team keeps asking for? We build it. You stop waiting on someone else’s roadmap.</span></li><li class="ob-callout" data-ob-callout="2"><b>Protection for 2027.</b><span>We build your new system to defend your business against AI-powered cyber attacks. Your students’ records, including the kids’, stay under your control.</span></li><li class="ob-callout" data-ob-callout="3"><b>Every student record, yours.</b><span>Every enrollment, every completion, every certificate. You hold it. You can take it anywhere.</span></li><li class="ob-callout" data-ob-callout="4"><b>No license fees.</b><span>Say goodbye to the monthly bills and the renewal increases.</span></li></ul>
+</div><div class="sec-cta">
+<p class="cta-q">Want all five for your school?</p>
+<a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+</div></div>
+</section>
+<section aria-labelledby="how-h" class="own how sculpted-how" data-beat="B13" id="how" style="--span: 86;">
+<link rel="stylesheet" href="asset%201/sculpted-how.css"/>
+<div class="th-stage">
+<header class="th-heading"><h2 id="how-h">How it works.</h2><p class="lead"><b>Your “stack” is all the software you pay for every month.</b> We start by mapping it.</p></header>
+
+<ol class="steps">
+<li><div class="sh-icon" aria-hidden="true"><svg viewBox="0 0 130 130" fill="none" stroke="#A47A20" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M26 17h43l19 19v67H26a6 6 0 0 1-6-6V23a6 6 0 0 1 6-6Z M69 17v19h19"/><g class="sh-detail"><path d="M33 48h6m9 0h24M33 62h6m9 0h21M33 76h6m9 0h14"/></g><g class="sh-part"><circle cx="85" cy="79" r="19" fill="#F2F3F4"/><path d="m99 93 15 15"/></g></svg></div><span aria-hidden="true" class="n">1</span><div><b>Get your stack map (free)</b><span>Tell us what you run. We send back your stack map: what your software costs you every year, and what owning it would take.</span></div></li>
+<li><div class="sh-icon" aria-hidden="true"><svg viewBox="0 0 130 130" fill="none" stroke="#A47A20" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M43 22H30a6 6 0 0 0-6 6v72a6 6 0 0 0 6 6h59a6 6 0 0 0 6-6V28a6 6 0 0 0-6-6H76M43 16h33v15H43z"/><g class="sh-detail"><path d="M38 48h41M38 62h31M38 76h21"/></g><g class="sh-part"><circle cx="91" cy="89" r="22" fill="#F2F3F4"/><path class="sh-check" pathLength="1" d="m80 89 8 8 15-16"/></g></svg></div><span aria-hidden="true" class="n">2</span><div><b>Approve your plan</b><span>We lay out what we’ll build, what it replaces, and the features you’ve been waiting for. You say go.</span></div></li>
+<li><div class="sh-icon" aria-hidden="true"><svg viewBox="0 0 130 130" fill="none" stroke="#A47A20" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><g class="sh-source"><rect x="8" y="34" width="39" height="62" rx="5"/><path d="M8 54h39M8 75h39M17 44h8M17 65h8M17 86h8"/></g><g class="sh-destination"><rect x="83" y="34" width="39" height="62" rx="5"/><path d="M83 54h39M83 75h39M92 44h8M92 65h8M92 86h8"/></g><g class="sh-part"><path d="M53 53h24l-7-7m7 7-7 7M77 77H53l7-7m-7 7 7 7"/><circle class="sh-data" cx="54" cy="65" r="2.3" fill="#257985" stroke="none"/></g></svg></div><span aria-hidden="true" class="n">3</span><div><b>We switch you over</b><span>We run the switch-over. It takes minutes. Your students and members notice nothing. They log in and their courses are there.</span></div></li>
+</ol><div class="sh-links" aria-hidden="true"><i></i><i></i></div>
+<div class="sec-cta">
+<p class="cta-q">Ready for step one? It costs you nothing.</p>
+<a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+</div>
+</div>
+<script defer src="asset%201/sculpted-how.js"></script>
+</section>
+<section id="films" class="oys-films" aria-labelledby="oys-films-h">
+  <link rel="stylesheet" href="asset%201/films-triptych.css"/>
+  <div class="oys-films-stage">
+  <div class="oys-films-inner">
+    <div class="oys-films-heading"><p class="oys-films-eyebrow">Three short films</p><h2 id="oys-films-h"><span class="oys-films-title-line"><span>Our software bills,</span></span> <span class="oys-films-title-line"><em>set to music.</em></span></h2></div>
+    <div class="oys-films-grid">
+    <article class="oys-film" id="family">
+      <div class="oys-film-player">
+        <video aria-label="Do You Really Need These?" controls playsinline preload="none" width="1280" height="720" poster="asset%202/film-do-you-really-need-these.webp" src="https://cdn.kivivideos.com/oys-films-ez02mp/s1-0e7db5ef2f15.mp4"></video>
+        <button class="oys-film-play" type="button" aria-label="Play Do You Really Need These?" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M8 4L28 16 8 28Z"/></svg></button>
+        <div class="oys-film-error" hidden>Video could not load.<a href="https://cdn.kivivideos.com/oys-films-ez02mp/s1-0e7db5ef2f15.mp4" target="_blank" rel="noopener">Open original video</a></div>
+      </div>
+      <div class="oys-film-caption"><h3>Do You Really Need These?</h3><p>A family sits down to see where the money goes each month.</p></div>
+    </article>
+    <article class="oys-film" id="secrets">
+      <div class="oys-film-player">
+        <video aria-label="Three Secrets" controls playsinline preload="none" width="1280" height="720" poster="asset%202/film-three-secrets.webp" src="https://cdn.kivivideos.com/oys-films-ez02mp/s2-d0eebaab31e5.mp4"></video>
+        <button class="oys-film-play" type="button" aria-label="Play Three Secrets" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M8 4L28 16 8 28Z"/></svg></button>
+        <div class="oys-film-error" hidden>Video could not load.<a href="https://cdn.kivivideos.com/oys-films-ez02mp/s2-d0eebaab31e5.mp4" target="_blank" rel="noopener">Open original video</a></div>
+      </div>
+      <div class="oys-film-caption"><h3>Three Secrets</h3><p>What would change if you owned the tools that run your school?</p></div>
+    </article>
+    <article class="oys-film" id="stage">
+      <div class="oys-film-player">
+        <video aria-label="Saaspocalypse" controls playsinline preload="none" width="1280" height="720" poster="asset%202/film-saaspocalypse.webp" src="https://cdn.kivivideos.com/oys-films-ez02mp/s4-f2e988b81586.mp4"></video>
+        <button class="oys-film-play" type="button" aria-label="Play Saaspocalypse" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M8 4L28 16 8 28Z"/></svg></button>
+        <div class="oys-film-error" hidden>Video could not load.<a href="https://cdn.kivivideos.com/oys-films-ez02mp/s4-f2e988b81586.mp4" target="_blank" rel="noopener">Open original video</a></div>
+      </div>
+      <div class="oys-film-caption"><h3>Saaspocalypse</h3><p>One subscription too many turns the office into a Broadway stage.</p></div>
+    </article>
+    </div>
+  </div>
+  </div>
+  <script defer src="asset%201/films-triptych.js"></script>
+</section>
+<section aria-labelledby="faq-h" class="own close" data-beat="B14" id="close" style="--span: 104;">
+<div class="wrap split">
+<div id="human-faq"><div class="journey" id="journey"><div class="viewport">
+<section aria-label="Is switching risky?" class="scene" id="faq-1">
+<div class="content">
+<h2 class="heading" id="faq-h">Questions owners <em>ask.</em></h2>
+<div class="frame"><div class="indexline"><span class="counter">01 / 05</span><div aria-hidden="true" class="progress"><span style="--progress:20%"></span></div></div>
+<div class="copy"><h2>Is switching risky?</h2><p>We test everything before anyone moves. In our own school, we compared <strong>4.2 million</strong> lesson-access checks between old and new and found <strong>zero differences</strong>. The switch took <strong>29 minutes</strong>. Members noticed nothing.</p></div>
+</div>
+<p class="faq-followup">Got a question we didn’t answer here? Ask it in your stack map request: <a class="link" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map</a>.</p>
+</div>
+<div class="portrait"><img alt="Portrait of the same man in a black blazer, expression 1" decoding="async" height="996" loading="eager" src="asset%202/human-faq-1.webp" width="900"/></div>
+</section>
+<section aria-label="What happens to my students’ data and progress?" class="scene" id="faq-2">
+<div class="content">
+<h2 class="heading">Questions owners <em>ask.</em></h2>
+<div class="frame"><div class="indexline"><span class="counter">02 / 05</span><div aria-hidden="true" class="progress"><span style="--progress:40%"></span></div></div>
+<div class="copy"><h2>What happens to my students’ data and progress?</h2><p>It all comes with you. Every student, every lesson, every completion, every certificate. And from then on, you <strong>own it</strong>.</p></div>
+</div>
+<p class="faq-followup">Got a question we didn’t answer here? Ask it in your stack map request: <a class="link" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map</a>.</p>
+</div>
+<div class="portrait"><img alt="Portrait of the same man in a black blazer, expression 2" decoding="async" height="996" loading="eager" src="asset%202/human-faq-2.webp" width="900"/></div>
+</section>
+<section aria-label="What will it cost?" class="scene" id="faq-3">
+<div class="content">
+<h2 class="heading">Questions owners <em>ask.</em></h2>
+<div class="frame"><div class="indexline"><span class="counter">03 / 05</span><div aria-hidden="true" class="progress"><span style="--progress:60%"></span></div></div>
+<div class="copy"><h2>What will it cost?</h2><p>It depends on your setup, so we never quote before we understand it. Your stack map is the first step, and it is <strong>free</strong>.</p></div>
+</div>
+<p class="faq-followup">Got a question we didn’t answer here? Ask it in your stack map request: <a class="link" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map</a>.</p>
+</div>
+<div class="portrait"><img alt="Portrait of the same man in a black blazer, expression 3" decoding="async" height="996" loading="eager" src="asset%202/human-faq-3.webp" width="900"/></div>
+</section>
+<section aria-label="How long does it take?" class="scene" id="faq-4">
+<div class="content">
+<h2 class="heading">Questions owners <em>ask.</em></h2>
+<div class="frame"><div class="indexline"><span class="counter">04 / 05</span><div aria-hidden="true" class="progress"><span style="--progress:80%"></span></div></div>
+<div class="copy"><h2>How long does it take?</h2><p>That depends on your software too. Your stack map tells you, <strong>free</strong>. For our own schools: <strong>39 days</strong> from approved plan to switch-over, and <strong>29 minutes</strong> to switch.</p></div>
+</div>
+<p class="faq-followup">Got a question we didn’t answer here? Ask it in your stack map request: <a class="link" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map</a>.</p>
+</div>
+<div class="portrait"><img alt="Portrait of the same man in a black blazer, expression 4" decoding="async" height="996" loading="eager" src="asset%202/human-faq-4.webp" width="900"/></div>
+</section>
+<section aria-label="What if you disappear?" class="scene" id="faq-5">
+<div class="content">
+<h2 class="heading">Questions owners <em>ask.</em></h2>
+<div class="frame"><div class="indexline"><span class="counter">05 / 05</span><div aria-hidden="true" class="progress"><span style="--progress:100%"></span></div></div>
+<div class="copy"><h2>What if you disappear?</h2><p><strong>You keep your code and your data</strong>. Both belong to your business, not to us.</p></div>
+</div>
+<p class="faq-followup">Got a question we didn’t answer here? Ask it in your stack map request: <a class="link" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map</a>.</p>
+</div>
+<div class="portrait"><img alt="Portrait of the same man in a black blazer, expression 5" decoding="async" height="996" loading="eager" src="asset%202/human-faq-5.webp" width="900"/></div>
+</section>
+</div></div></div>
+<link rel="stylesheet" href="asset%201/faq-editorial.css"/>
+<script defer src="asset%201/faq-editorial.js"></script>
+<div class="col-b signature-finale" id="signature-finale">
+<div class="sf-stage">
+<h2 aria-label="What is your software costing you right now?" class="ask">
+<span aria-hidden="true" class="mask"><span class="sf-phrase">What is your software</span></span>
+<span aria-hidden="true" class="mask"><span class="sf-phrase gold">costing you right now?</span></span>
+</h2>
+<div class="sf-campus" aria-hidden="true"><iframe id="final-campus-frame" title="Final campus architecture" src="gateway-campus.html?finale=1" loading="lazy" tabindex="-1"></iframe></div>
+<div class="final">
+<h2 class="final-h">Tell us what you run. We send back your stack map.</h2>
+<p>You’ll see what your software costs you every year. You’ll see what owning it would take. Free.</p>
+<p class="yours">We cut about <strong class="sf-value">$14,500</strong> a year from our own schools. <b>Yours might be higher.</b></p>
+</div>
+<div class="close-cta" id="close-cta">
+<a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+</div>
+<p class="sign-name">Kivi Media. We moved our own schools first. Now we do it for yours.</p>
+</div>
+</div>
+<link rel="stylesheet" href="asset%201/signature-finale.css"/>
+<script defer src="asset%201/signature-finale.js"></script>
+</div>
+</section>
+</div>
+</main>
+<div class="ctabar is-on" id="ctabar">
+<a class="btn btn-gold" data-cta="" href="https://hub.kivimedia.co/f/00dc8121-f682-4dc0-82ce-e8b0e299f4e0?utm_term=campus">Request my free stack map <span aria-hidden="true" class="arr"></span></a>
+</div>
+
+<script defer="" src="asset%201/tail.js"></script>
+<script defer src="asset%201/learning-studio.js"></script>
+<script defer src="asset%201/kinetic-ownership.js"></script>
+<script defer src="asset%201/architectural-rebuild.js"></script>
+<script defer src="asset%201/crm-editorial.js"></script>
+<script defer src="asset%201/reverse-compression.js"></script>
+<script defer src="asset%201/ownership-get.js"></script>
+<!-- Own your stack landing pages: retargeting tags, loaded 1.5 s after window load so they never touch LCP.
+     LinkedIn Insight Tag partner 11425865 (Kivi Media ad account 562202717) and the Meta "Own your stack" dataset
+     1452241823109589. The same ids already fire on the KM Hub stack map form, where the conversion is counted.
+     Paste once before the closing body tag, in every page. -->
+
+<script defer src="asset%201/receipt-three.js"></script>
+<script defer src="asset%201/receipt-3d.js"></script>
+<script>(()=>{const section=document.getElementById('gateway-journey'),frame=document.getElementById('gateway-frame'),header=document.querySelector('header.top');let pending=false;const q=new URLSearchParams(location.search);if(q.get('world')==='0'||document.documentElement.classList.contains('mode-stills'))frame.src='gateway-campus.html?world=0';function update(){pending=false;const hh=header.getBoundingClientRect().height;section.style.setProperty('--gateway-header',hh+'px');const r=section.getBoundingClientRect(),vh=frame.getBoundingClientRect().height;const p=Math.max(0,Math.min(1,(hh-r.top)/Math.max(1,r.height-vh)));const w=Math.min(10.5,p*11.5),visible=r.bottom>hh&&r.top<innerHeight;document.documentElement.classList.toggle('gateway-in-view',visible);const n=Math.min(22,Math.floor(w/10.5*22+.001));document.getElementById('n-rent').textContent=22-n;document.getElementById('n-own').textContent=n;document.getElementById('tally').classList.toggle('is-done',n===22);document.getElementById('tally').setAttribute('aria-label',(22-n)+' rented, '+n+' owned');frame.contentWindow?.postMessage({type:'gateway-progress',w,visible,href:header.querySelector('[data-cta]').href},'*')}function queue(){if(!pending){pending=true;requestAnimationFrame(update)}}addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);frame.addEventListener('load',queue);addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.type==='gateway-wheel'&&Number.isFinite(e.data.dy))window.scrollBy(0,e.data.dy)});queue()})();</script>
+</body></html>

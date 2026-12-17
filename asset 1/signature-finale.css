@@ -1,0 +1,80 @@
+/* Finale only. Keep the existing FAQ and its full-width dark background intact. */
+.oys-own #close .signature-finale{grid-column:1/-1;position:relative;isolation:isolate;min-width:0;color:#f4f7f8;--sf-bg:#091c24;--sf-travel:0px}
+.oys-own #close .signature-finale::before{content:"";position:absolute;inset:0 calc(50% - 50vw) -28px;z-index:-1;background:radial-gradient(ellipse at 50% 45%,#16323e 0%,#091c24 56%,#071218 100%);pointer-events:none}
+.oys-own #close .sf-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(80px,8vw,130px) 0;gap:clamp(20px,2.3vw,34px);min-width:0}
+.oys-own #close .signature-finale .final{margin:0;width:min(100%,800px);display:grid;gap:14px;justify-items:center}
+.oys-own #close .signature-finale .final-h{max-width:30ch;margin:0;font:700 clamp(24px,2.6vw,40px)/1.16 var(--f-display);letter-spacing:-.025em;color:#f4f7f8}
+.oys-own #close .signature-finale .final p{max-width:64ch;margin:0;color:#d9e5e9}
+.oys-own #close .signature-finale .sf-value{font:700 clamp(25px,3vw,44px)/1 var(--f-display);color:var(--gold-hi);white-space:nowrap;letter-spacing:-.035em}
+.oys-own #close .signature-finale .final .yours b{color:var(--gold-hi)}
+.oys-own #close .signature-finale .sf-logo{width:clamp(135px,18vw,260px);height:auto;max-width:65%;margin:12px auto;filter:drop-shadow(0 12px 14px #0006);overflow:visible}
+html.js-motion.tail-motion .oys-own #close .signature-finale .sf-logo polygon,.oys-own #close .signature-finale .sf-logo polygon{stroke-dasharray:none;stroke-dashoffset:0;fill-opacity:1;transition:none;stroke-width:.5}
+.oys-own #close .signature-finale .sf-logo .sf-depth{stroke:none}
+.oys-own #close .signature-finale .ask{margin:0;max-width:100%;font:700 clamp(30px,5.1vw,76px)/1.05 var(--f-display);letter-spacing:-.045em;color:#fff;text-wrap:balance}
+.oys-own #close .signature-finale .ask .mask{display:block;overflow:clip;margin:0;padding:.06em 0 .1em}
+.oys-own #close .signature-finale .sf-phrase{display:block;white-space:normal;font:inherit;letter-spacing:inherit}
+.oys-own #close .signature-finale .sf-phrase.gold{color:var(--gold-hi)}
+.oys-own #close .signature-finale .close-cta{margin:12px 0 0}
+.oys-own #close .signature-finale .close-cta .btn{margin:0;background:var(--ce-blue);color:#fff;min-height:48px;padding:0 24px;border-radius:10px}
+.oys-own #close .signature-finale .close-cta .btn:hover{background:#8acbd4}
+.oys-own #close .signature-finale .sign-name{margin:0;color:#b7cbd3;max-width:65ch}
+.oys-own #close .signature-finale.sf-pinned{padding-bottom:var(--sf-travel)}
+.oys-own #close .signature-finale.sf-pinned .sf-stage{position:sticky;top:var(--sf-top,80px);min-height:var(--sf-height,720px);padding:30px 0;gap:clamp(14px,2vh,25px)}
+.oys-own #close .signature-finale.sf-pinned .sf-logo{width:clamp(130px,20vh,225px);margin:6px auto}
+@media(max-width:760px){.oys-own #close .sf-stage{padding:70px 0;gap:26px}.oys-own #close .signature-finale .ask{font-size:clamp(30px,8vw,52px)}}
+@media(prefers-reduced-motion:reduce){.oys-own #close .signature-finale *{transition:none!important;animation:none!important}}
+
+/* Single-screen finale: entrance motion occurs while the section enters view. */
+.oys-own #close .signature-finale{--sf-nav:80px;--sf-bottom:28px;--sf-available:calc(100svh - var(--sf-nav) - var(--sf-bottom));padding-bottom:0}
+.oys-own #close .signature-finale .sf-stage{box-sizing:border-box;min-height:var(--sf-available);padding:clamp(14px,3vh,32px) 0;gap:clamp(8px,1.5vh,18px);justify-content:center}
+.oys-own #close .signature-finale .final{gap:clamp(5px,1vh,12px);width:min(100%,1000px)}
+.oys-own #close .signature-finale .final-h{max-width:38ch;font-size:clamp(20px,min(3vw,4.5vh),38px)}
+.oys-own #close .signature-finale .final p{max-width:78ch;font-size:clamp(14px,min(1.5vw,2.3vh),18px);line-height:1.4}
+.oys-own #close .signature-finale .sf-value{font-size:clamp(24px,4.6vh,42px)}
+.oys-own #close .signature-finale .sf-logo{width:clamp(105px,23vh,230px);max-width:65%;margin:0 auto;flex-shrink:0}
+.oys-own #close .signature-finale .ask{font-size:clamp(27px,min(5.1vw,6.8vh),70px);line-height:1.05}
+.oys-own #close .signature-finale .close-cta{margin:clamp(4px,1vh,12px) 0 0}
+.oys-own #close .signature-finale .sign-name{font-size:clamp(12px,1.9vh,16px);line-height:1.4}
+@media(max-width:760px){.oys-own #close .signature-finale{--sf-nav:64px}.oys-own #close .signature-finale .sf-stage{gap:clamp(9px,1.5vh,16px);padding:18px 0}.oys-own #close .signature-finale .ask{font-size:clamp(26px,min(7.2vw,5.8vh),48px)}.oys-own #close .signature-finale .final-h{font-size:clamp(20px,5vw,30px)}.oys-own #close .signature-finale .final p{font-size:14px}.oys-own #close .signature-finale .sf-logo{width:clamp(100px,19vh,170px)}}
+
+/* Concept 01: photographic architectural stage and separate textured metal pieces. */
+.oys-own #close .signature-finale::before{background:linear-gradient(180deg,#071218df 0%,#091c2470 39%,#091c2430 60%,#071218d9 100%),url('../asset%202/monumental-carbon-studio.webp') center 62%/cover no-repeat;}
+.oys-own #close .signature-finale .sf-stage{gap:clamp(7px,1.4vh,16px);padding:clamp(12px,2vh,28px) 0;}
+.oys-own #close .signature-finale .sf-logo.sf-monument{position:relative;display:flex;align-items:flex-start;justify-content:center;width:clamp(220px,44vh,450px);max-width:82%;height:auto;aspect-ratio:1.84;filter:none;margin:0 auto;isolation:isolate;overflow:visible;flex:none;}
+.oys-own #close .sf-metal-piece{position:relative;width:50%;flex:none;z-index:1;will-change:transform;}
+.oys-own #close .sf-metal-piece.sf-k{margin-right:-4.5%;}
+.oys-own #close .sf-metal-piece img{display:block;width:100%;height:auto;max-width:none;}
+.oys-own #close .sf-metal-piece img.sf-reflection{position:absolute;top:94%;left:0;transform:scaleY(-.34);transform-origin:top;opacity:.24;filter:blur(3px);mask-image:linear-gradient(to top,#000,transparent 85%);pointer-events:none;}
+.oys-own #close .sf-floor-shadow{position:absolute;left:8%;right:8%;bottom:1%;height:10%;background:radial-gradient(ellipse,#000b,transparent 72%);filter:blur(7px);z-index:0;}
+.oys-own #close .signature-finale .ask{font-size:clamp(28px,min(4.6vw,5.8vh),62px);position:relative;z-index:2;}
+.oys-own #close .signature-finale .final-h{font-size:clamp(20px,min(2.7vw,4vh),36px);}
+@media(max-width:760px){.oys-own #close .signature-finale .sf-logo.sf-monument{width:clamp(180px,38vh,300px);max-width:85%;}.oys-own #close .signature-finale .ask{font-size:clamp(26px,7vw,42px);}}
+
+/* Headline-first finale. Distribute the five groups within the available screen. */
+.oys-own #close .signature-finale .sf-stage{gap:clamp(14px,2.5vh,30px);padding:clamp(20px,3vh,36px) 0;}
+.oys-own #close .signature-finale .ask{font-size:clamp(28px,min(4.6vw,5.8vh),62px);flex:none;}
+.oys-own #close .signature-finale .sf-logo.sf-monument{width:clamp(190px,36vh,390px);}
+.oys-own #close .signature-finale .final{gap:clamp(7px,1.2vh,14px);width:min(100%,1000px);}
+.oys-own #close .signature-finale .final-h{font-size:clamp(17px,min(2.2vw,2.8vh),26px);max-width:65ch;}
+.oys-own #close .signature-finale .final p{font-size:clamp(14px,2.1vh,18px);max-width:85ch;}
+.oys-own #close .signature-finale .sf-value{font-size:clamp(19px,3.1vh,32px);}
+.oys-own #close .signature-finale .close-cta{margin:0;}
+@media(min-width:761px) and (max-height:780px){.oys-own #close .signature-finale .sf-stage{gap:clamp(10px,1.9vh,16px);padding:14px 0;}.oys-own #close .signature-finale .sf-logo.sf-monument{width:clamp(170px,30vh,270px);}.oys-own #close .signature-finale .ask{font-size:clamp(26px,5vh,42px);}}
+@media(max-width:760px){.oys-own #close .signature-finale .sf-stage{gap:24px;padding:32px 0;}.oys-own #close .signature-finale .sf-logo.sf-monument{width:clamp(180px,58vw,300px);}.oys-own #close .signature-finale .ask{font-size:clamp(26px,7vw,42px);}.oys-own #close .signature-finale .final-h{font-size:20px;}}
+
+/* Match the approved CRM section background exactly. */
+.oys-own #close .signature-finale{--sf-bg:#0B131A;}
+.oys-own #close .signature-finale::before{background:#0B131A;}
+
+/* Final Destination: continuous background, original live campus, no standalone logo. */
+.oys-own #close .signature-finale{--sf-nav:64px;overflow:visible;isolation:isolate;margin-top:0!important}
+.oys-own #close .signature-finale::before{inset:0 calc(50% - 50vw);background:#091c24;}
+.oys-own #close .signature-finale .sf-stage{min-height:calc(100svh - var(--sf-nav));justify-content:flex-start;padding:clamp(24px,4vh,42px) 0 0;gap:clamp(5px,1vh,10px);isolation:isolate;}
+.oys-own #close .sf-campus{position:absolute;inset:0 calc(50% - 50vw);z-index:-1;overflow:hidden;pointer-events:none;mask-image:linear-gradient(to bottom,transparent 0%,transparent 30%,#000 53%);}
+.oys-own #close .sf-campus iframe{display:block;width:100%;height:100%;border:0;pointer-events:none;}
+.oys-own #close .signature-finale .close-cta{margin:30px 0 0;}
+.oys-own #close .signature-finale .sf-value{font-size:inherit;letter-spacing:inherit;}
+.oys-own #close .signature-finale .final .yours b{color:inherit;}
+@media(min-width:761px) and (min-height:600px){.oys-own #close .signature-finale{height:170svh;}.oys-own #close .signature-finale .sf-stage{position:sticky;top:var(--sf-nav);height:calc(100svh - var(--sf-nav));}}
+@media(max-width:760px),(max-height:599px){.oys-own #close .signature-finale .sf-stage{min-height:850px;}.oys-own #close .sf-campus{top:35%;mask-image:linear-gradient(transparent,#000 35%);}}
+@media(prefers-reduced-motion:reduce){.oys-own #close .signature-finale{height:auto;}.oys-own #close .signature-finale .sf-stage{position:relative;top:auto;}}

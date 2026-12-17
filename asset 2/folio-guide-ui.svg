@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="1220" viewBox="0 0 780 1220" text-rendering="geometricPrecision" shape-rendering="geometricPrecision">
+<rect width="780" height="1220" fill="#f7f9f9"/>
+<g font-family="Arial, Helvetica, sans-serif">
+ <text x="42" y="87" fill="#092a42" font-size="61" font-weight="700" letter-spacing="-1.4">Learning Guide</text>
+ <path d="M42 116H738" stroke="#dce4e6" stroke-width="2"/>
+ <text x="390" y="170" fill="#243746" font-size="33" font-weight="500" text-anchor="middle">
+  <tspan x="390">Ask what to learn next, or how to</tspan><tspan x="390" dy="43">handle anything in your</tspan><tspan x="390" dy="43">kids-entertainment business.</tspan>
+  <tspan x="390" dy="54">This guide reads every KEA lesson</tspan><tspan x="390" dy="43">and points you to the exact ones</tspan><tspan x="390" dy="43">that help.</tspan>
+ </text>
+ <rect x="39" y="431" width="702" height="748" rx="28" fill="#faf7f0" stroke="#dfd7c6" stroke-width="2.6"/>
+ <text x="390" y="493" text-anchor="middle" fill="#92501c" font-size="27" font-weight="700" letter-spacing="1.35">KIDS ENTERTAINER ACADEMY</text>
+ <text x="390" y="560" text-anchor="middle" fill="#142438" font-size="58" font-weight="700" letter-spacing="-1.5">Your Learning Guide</text>
+ <text x="390" y="629" text-anchor="middle" fill="#273947" font-size="36">
+  <tspan x="390">Ask what to learn next, or how</tspan><tspan x="390" dy="47">to handle anything in your</tspan><tspan x="390" dy="47">entertainment business.</tspan>
+  <tspan x="390" dy="56">I read every KEA lesson and</tspan><tspan x="390" dy="47">point you to the exact ones</tspan><tspan x="390" dy="47">that help.</tspan>
+ </text>
+ <path d="M78 911H702" stroke="#e0d9c9" stroke-width="2"/>
+ <text x="79" y="966" fill="#344653" font-size="31" font-weight="700">Try asking:</text>
+ <rect x="78" y="995" width="624" height="133" rx="65" fill="#fff" stroke="#d6cebd" stroke-width="2.5"/>
+ <text x="390" y="1049" text-anchor="middle" fill="#243746" font-size="34" font-weight="500"><tspan x="390">How do I get more birthday</tspan><tspan x="390" dy="43">party bookings?</tspan></text>
+</g></svg>

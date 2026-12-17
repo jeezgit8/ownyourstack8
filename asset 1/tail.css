@@ -1,0 +1,743 @@
+/* The campus page's ending, 02-Dec-2026 (Ziv): the rent-or-own receipt (.oys-tear) and the cross-it-out
+   ending (.oys-own), ported from their pages by scratchpad port-css.mjs, each rule scoped under its wrapper. */
+
+/* == rent-or-own: the receipt == */
+
+.oys-tear{
+  color-scheme:dark;
+  --base:#12161c; --warm:#17130b; --rent:#1d232d; --own:transparent; --paper:#e7ebef; --surface:#161a21;
+  --gold:#dfb647; --gold2:#f0c75a; --gold-ink:#8a6a1c; --aqua:#62b8c5; --muted:#9aa3b0; --soft:#c6cdd6;
+  --div:rgba(231,235,239,.42);
+  --gut:16px; --pad:12px; --r:10px;
+  --fs-s:16px; --fs-b:17px; --fs-h:28px; --fs-xl:46px;
+  --top:64px; --bot:104px;
+}
+@media (min-width:900px){
+  .oys-tear{--gut:48px; --pad:40px; --fs-b:19px; --fs-h:40px; --fs-xl:64px; --top:96px; --bot:120px}
+}
+.oys-tear{background:var(--base);overflow-x:hidden;-webkit-text-size-adjust:100%;scrollbar-color:#3a414d var(--base)}
+.oys-tear{margin:0;background:transparent;color:var(--paper);font:400 var(--fs-b)/1.5 Inter,system-ui,sans-serif;letter-spacing:.005em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.oys-tear img{display:block;max-width:100%;height:auto;background:var(--surface)}
+.oys-tear h1,.oys-tear h2,.oys-tear h3,.oys-tear p,.oys-tear ol,.oys-tear ul,.oys-tear figure,.oys-tear dl,.oys-tear dd,.oys-tear dt{margin:0;padding:0}
+.oys-tear ol,.oys-tear ul{list-style:none}
+.oys-tear a{color:inherit}
+.oys-tear ::selection{background:var(--gold);color:#0e1115}
+.oys-tear :focus-visible{outline:3px solid var(--aqua);outline-offset:3px;border-radius:4px}
+.oys-tear .d{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08}
+.oys-tear .h{font-size:var(--fs-h)}
+.oys-tear .gold{color:var(--gold)}
+.oys-tear .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.oys-tear .ck{width:16px;height:16px;flex:none;color:var(--gold)}
+
+/* == the ground: cold slate while renting, warm gold once owned (one fixed layer, opacity only) == */
+.oys-tear .ground{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.oys-tear .ground i{position:absolute;inset:0;display:block}
+.oys-tear .g-cold{background:radial-gradient(110% 60% at 100% 0%,rgba(98,184,197,.07),transparent 60%),var(--base)}
+.oys-tear .g-warm{opacity:0;will-change:opacity;background:radial-gradient(95% 55% at 100% 100%,rgba(223,182,71,.17),transparent 65%),radial-gradient(80% 45% at 0% 0%,rgba(98,184,197,.08),transparent 60%),var(--warm)}
+html:not(.tail-motion) .oys-tear .g-warm{display:none}
+html:not(.tail-motion) .oys-tear .warm-sec{background:radial-gradient(95% 40% at 100% 100%,rgba(223,182,71,.12),transparent 65%),var(--warm)}
+
+/* == the split: rent ground on the left, own ground on the right, the divider between == */
+.oys-tear .split{position:relative;display:grid;grid-template-columns:calc(var(--split)*100%) minmax(0,1fr);background:var(--own)}
+.oys-tear .split::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(var(--split)*100%);background-color:var(--rent);
+  background-image:repeating-linear-gradient(180deg,rgba(231,235,239,.035) 0 1px,transparent 1px 34px);pointer-events:none}
+.oys-tear .split::after{content:"";position:absolute;top:var(--kt,0px);bottom:var(--kb,0px);left:calc(var(--split)*100% - 1px);width:2px;background:var(--div);z-index:4;pointer-events:none}
+.oys-tear .cl,.oys-tear .cr{position:relative;z-index:1;min-width:0}
+.oys-tear .cl{padding-left:var(--gut);padding-right:var(--pad)}
+.oys-tear .cr{padding-left:var(--pad);padding-right:var(--gut)}
+.oys-tear .aside{display:block}
+.oys-tear .solo{position:relative;z-index:1;padding-left:calc(var(--split)*100% + var(--gut));padding-right:var(--gut)}
+@media (min-width:900px){
+  .oys-tear .cl>.wrap{max-width:520px;margin-left:auto}
+  .oys-tear .cr>.wrap{max-width:560px}
+  .oys-tear .solo>.wrap{max-width:880px}
+}
+.oys-tear .kink{position:absolute;left:0;width:100%;height:56px;z-index:3;pointer-events:none;display:block;overflow:visible}
+.oys-tear .kink-top{top:0}.oys-tear .kink-bot{bottom:0}
+.oys-tear .kink .kr{fill:var(--rent)}.oys-tear .kink .ko{fill:transparent}
+.oys-tear .kink line{stroke:var(--gold);stroke-width:2;vector-effect:non-scaling-stroke}
+.oys-tear .kink.grey line{stroke:rgba(231,235,239,.42)}
+.oys-tear .only-motion{display:none}
+html.js-motion.tail-motion .oys-tear .only-motion{display:block}
+html.js-motion.tail-motion .oys-tear .only-static{display:none}
+
+/* == the one action == */
+@media (min-width:900px){}
+.oys-tear .cta-big{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 20px;border-radius:var(--r);background:var(--gold);color:#0e1115;
+  font:700 var(--fs-b)/1.2 "Space Grotesk",sans-serif;text-decoration:none;transition:background-color .2s}
+.oys-tear .cta-big:hover{background:var(--gold2)}
+.oys-tear .cta-big:focus-visible{outline-color:var(--paper)}
+/* the ask at the end of every section: a perforated line, the question, the button */
+.oys-tear .ask{margin-top:22px;padding-top:14px;border-top:2px dashed rgba(223,182,71,.4);max-width:560px}
+.oys-tear .ask p{font-size:var(--fs-b);line-height:1.3}
+.oys-tear .ask .cta-big{margin-top:10px;min-height:48px;display:inline-flex;padding:0 18px}
+
+/* == receipt (paper) == */
+.oys-tear .rcpt{color:#0e1115;font:500 16px/1 Inter,sans-serif;letter-spacing:-.015em;box-shadow:0 18px 30px rgba(0,0,0,.45)}
+.oys-tear .r-head{background:var(--paper);padding:13px 8px 10px;border-bottom:3px double #0e1115}
+.oys-tear .r-head .d{font-size:var(--fs-b);font-weight:700;letter-spacing:-.01em}
+.oys-tear .r-head small{display:block;margin-top:5px;font:500 16px/1 Inter;color:#454d5a;letter-spacing:0}
+.oys-tear .r-line{position:relative;height:40px}
+.oys-tear .r-fill,.oys-tear .t-face{position:absolute;inset:0;display:flex;align-items:center;padding:0 6px;white-space:nowrap}
+.oys-tear .r-fill{background:var(--paper)}
+.oys-tear .r-dots,.oys-tear .t-dots{flex:1;min-width:4px;margin:0 4px;border-bottom:2px dotted rgba(14,17,21,.45);transform:translateY(4px)}
+.oys-tear .r-due{font-weight:600}
+.oys-tear .r-line+.r-line .r-fill{box-shadow:inset 0 1px 0 rgba(14,17,21,.08)}
+.oys-tear .r-perf{position:absolute;left:4px;right:4px;top:0;bottom:0;z-index:1;border-top:2px dashed rgba(14,17,21,.6);border-bottom:2px dashed rgba(14,17,21,.6);transform-origin:left;display:none}
+.oys-tear .r-hole{position:absolute;left:-1px;right:-1px;top:-5px;bottom:-5px;z-index:2;background:var(--rent);clip-path:var(--zz);display:none;box-shadow:inset 0 8px 10px -6px rgba(0,0,0,.7)}
+.oys-tear .r-strike{position:absolute;left:8px;right:8px;top:50%;height:2px;margin-top:-1px;background:var(--gold-ink);z-index:1}
+.oys-tear .r-foot{position:relative;background:var(--paper);padding:10px 8px 18px;font:500 16px/1.35 Inter;color:#2a303a}
+.oys-tear .r-foot p+p{margin-top:4px}
+.oys-tear .r-foot::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:radial-gradient(circle at 6px 0,var(--paper) 5.5px,transparent 6px) 0 0/12px 8px repeat-x}
+.oys-tear .xs{position:relative;display:block}
+.oys-tear .px{position:absolute;inset:0;color:transparent;text-decoration:line-through;text-decoration-color:var(--gold-ink);text-decoration-thickness:2px;pointer-events:none}
+
+/* == B01 hero == */
+.oys-tear .h-band{padding:24px var(--gut) 16px}
+.oys-tear .h1a{display:block;font-size:34px;line-height:1.04;letter-spacing:-.025em}
+.oys-tear .own-it{display:block;margin-top:6px;font-size:96px;line-height:.9;color:var(--gold);font-weight:700;letter-spacing:-.045em}
+.oys-tear .hero-sub{margin-top:10px;max-width:34ch;color:var(--soft)}
+.oys-tear .h-band .cta-big{margin-top:14px;max-width:420px}
+.oys-tear .cta-note{margin-top:8px;font-size:var(--fs-s);line-height:1.4;color:var(--soft);max-width:44ch}
+.oys-tear .h-objs{--split:.5;--gut:12px;--pad:10px}
+.oys-tear .h-objs .cl,.oys-tear .h-objs .cr{padding-top:14px;padding-bottom:12px}
+.oys-tear .h-objs .r-line{height:36px}
+.oys-tear .printer{height:14px;margin:0 -5px;border-radius:7px;background:#07080b;box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(231,235,239,.08);position:relative;z-index:2}
+.oys-tear .feed{margin-top:-7px;overflow:clip;padding:0 6px 14px;margin-left:-6px;margin-right:-6px}
+.oys-tear .plate img{width:100%;border-radius:10px;border:1px solid rgba(223,182,71,.5);box-shadow:0 18px 34px rgba(0,0,0,.5)}
+.oys-tear .plate figcaption{margin-top:10px;font-size:var(--fs-s);line-height:1.35;color:var(--muted)}
+.oys-tear .hero-q{margin-top:16px;font-size:var(--fs-b);line-height:1.3}
+html.js-motion.tail-motion .oys-tear .hero .rcpt{animation:feed 2.8s .35s both}
+html.js-motion.tail-motion .oys-tear .plate img{animation:plateIn 1s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes plateIn{from{transform:translateY(22px);opacity:0}to{transform:none;opacity:1}}
+@keyframes feed{0%{transform:translateY(-100%)}10%{transform:translateY(-84%)}14%{transform:translateY(-84%)}24%{transform:translateY(-70%)}28%{transform:translateY(-70%)}38%{transform:translateY(-56%)}42%{transform:translateY(-56%)}52%{transform:translateY(-42%)}56%{transform:translateY(-42%)}66%{transform:translateY(-28%)}70%{transform:translateY(-28%)}80%{transform:translateY(-14%)}84%{transform:translateY(-14%)}100%{transform:none}}
+@media (min-width:900px){
+  .oys-tear .h-band{padding:72px var(--gut) 40px}.oys-tear .h-band>.wrap{max-width:1100px}
+  .oys-tear .h1a{font-size:64px}.oys-tear .own-it{font-size:180px}
+  .oys-tear .h-objs{--gut:48px;--pad:40px}
+  .oys-tear .h-objs .cl>.wrap{max-width:420px}.oys-tear .h-objs .cr>.wrap{max-width:340px}
+}
+
+/* == B02 proof == */
+.oys-tear .proof .solo{padding-top:62px;padding-bottom:30px}
+.oys-tear .kick{color:var(--soft);font-size:var(--fs-b)}
+.oys-tear .proof h2{margin-top:4px}
+.oys-tear .lead{margin-top:10px;color:var(--soft)}
+.oys-tear .num{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:-.045em;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.oys-tear .num.mega{font-size:min(36vw,190px);letter-spacing:-.06em}
+.oys-tear .num.big{font-size:min(21vw,128px)}
+.oys-tear .num.xl{font-size:var(--fs-xl)}
+.oys-tear .num .u{font-size:22px;letter-spacing:-.02em;margin-left:5px}
+.oys-tear .p-big{margin-top:22px}
+.oys-tear .p-lab{margin-top:6px;font-size:var(--fs-b);line-height:1.35}
+.oys-tear .pre{font-size:var(--fs-s);color:var(--muted);margin-bottom:4px}
+.oys-tear .note{margin-top:6px;color:var(--muted);font-size:var(--fs-s);line-height:1.4;max-width:40ch}
+.oys-tear .p-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(231,235,239,.12)}
+.oys-tear .p-grid p+p{margin-top:6px;font-size:var(--fs-s);line-height:1.35;color:var(--soft)}
+.oys-tear .p-more{margin-top:20px;display:grid;gap:12px;max-width:60ch}
+.oys-tear .p-more p{color:var(--soft)}
+.oys-tear .p-more strong{color:var(--paper);font-weight:600}
+
+
+/* == B03 rent due: the worries as paper slips == */
+.oys-tear .rent .solo{padding-top:36px;padding-bottom:70px}
+.oys-tear .rent h2{max-width:22ch}
+.oys-tear .slips{margin-top:26px;display:grid;gap:22px;justify-items:start}
+.oys-tear .slip{position:relative;display:inline-block;max-width:100%;padding:11px 12px 15px;background:var(--paper);color:#2a303a;font:500 16px/1.35 Inter,sans-serif;box-shadow:0 12px 22px rgba(0,0,0,.4)}
+.oys-tear .slip::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:radial-gradient(circle at 6px 0,var(--paper) 5.5px,transparent 6px) 0 0/12px 8px repeat-x}
+.oys-tear .slip:nth-child(2){transform:rotate(-.8deg)}.oys-tear .slip:nth-child(3){transform:rotate(.6deg)}
+.oys-tear .kids{margin-top:32px;font-size:var(--fs-h);color:var(--paper);max-width:20ch}
+.oys-tear .attacks{margin-top:14px;color:var(--soft);max-width:44ch}
+html.js-motion.tail-motion .oys-tear [data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+html.js-motion.tail-motion .oys-tear [data-reveal].in{opacity:1;transform:none}
+html.js-motion.tail-motion .oys-tear .slip[data-reveal]{transform:translateY(-14px) rotate(-2deg);clip-path:inset(0 0 100% 0);transition:clip-path .7s steps(6,end),transform .7s cubic-bezier(.2,.8,.2,1),opacity .2s}
+html.js-motion.tail-motion .oys-tear .slip[data-reveal].in{clip-path:inset(0 0 -12px 0);transform:none}
+html.js-motion.tail-motion .oys-tear .slip:nth-child(2)[data-reveal].in{transform:rotate(-.8deg)}
+html.js-motion.tail-motion .oys-tear .slip:nth-child(3)[data-reveal].in{transform:rotate(.6deg)}
+
+/* == B04 the tear (pinned) == */
+.oys-tear .tear .stage{--gut:8px;--pad:8px}
+@media (min-width:900px){.oys-tear .tear .stage{--gut:48px;--pad:40px}}
+.oys-tear .tear .cl,.oys-tear .tear .cr{padding-top:62px;padding-bottom:var(--bot)}
+.oys-tear .tear .rcpt{max-width:420px;margin-left:auto}
+.oys-tear .tear .r-line{height:46px}
+.oys-tear .tear .cr h2{font-size:var(--fs-h)}
+.oys-tear .tiles{margin-top:18px;max-width:420px}
+.oys-tear .tile{position:relative;height:40px;margin-bottom:6px}
+.oys-tear .t-in{position:absolute;inset:0;transform-style:preserve-3d;font:500 16px/1 Inter,sans-serif;letter-spacing:-.015em}
+.oys-tear .t-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.oys-tear .t-front{background:#171b23;border:1px solid rgba(223,182,71,.62);border-radius:6px;color:var(--paper)}
+.oys-tear .t-front .t-dots{border-bottom-color:rgba(223,182,71,.55)}
+.oys-tear .t-yours{color:var(--gold2);font-weight:600;display:inline-block;transform-origin:50% 60%}
+.oys-tear .t-back{background:var(--paper);color:#0e1115;transform:rotateY(180deg);clip-path:var(--zz);display:none}
+.oys-tear .t-end{margin-top:14px;font-size:var(--fs-b);line-height:1.35}
+.oys-tear .div-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none;overflow:visible}
+.oys-tear .div-svg path{fill:none;stroke:rgba(231,235,239,.5);stroke-width:2}
+.oys-tear .chip{position:absolute;top:10px;left:50%;z-index:6;display:flex;height:38px;transform:translateX(-50%);font:600 16px/1 "Space Grotesk",sans-serif;letter-spacing:0;pointer-events:none}
+.oys-tear .chip span{display:flex;align-items:center;justify-content:center;gap:6px;width:98px;white-space:nowrap}
+.oys-tear .chip b{font-weight:700;font-variant-numeric:tabular-nums}
+html:not(.tail-motion) .oys-tear .chip{display:none}
+.oys-tear .chip-rent{background:#2b323d;color:var(--paper);border-radius:8px 0 0 8px;box-shadow:inset -2px 0 0 var(--gold),0 6px 14px rgba(0,0,0,.45)}
+.oys-tear .chip-own{background:#0e1115;color:var(--gold2);border:1px solid rgba(223,182,71,.55);border-left:0;border-radius:0 8px 8px 0;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.oys-tear .guide{margin-top:22px}
+.oys-tear .guide img{width:100%;border-radius:12px;border:1px solid rgba(223,182,71,.55);box-shadow:0 24px 50px rgba(0,0,0,.55)}
+.oys-tear .guide figcaption{margin-top:10px;font-size:var(--fs-s);line-height:1.35;color:var(--soft)}
+/* motion: the guide is laid out at its final box over the stage and grown into it from the Own column */
+html.js-motion.tail-motion .oys-tear .tear .guide{position:absolute;z-index:5;left:calc(12% + 8px);right:8px;top:58px;margin:0}
+html.js-motion.tail-motion .oys-tear .tear .guide img{max-height:calc(100svh - 58px - 160px);width:100%;object-fit:cover;object-position:0 0}
+html.js-motion.tail-motion .oys-tear .tear .guide{visibility:hidden}
+.oys-tear .t-rent{display:none}
+html.js-motion.tail-motion .oys-tear .t-rent{display:block;position:absolute;top:0;bottom:0;left:0;width:50%;z-index:0;background-color:var(--rent);transform-origin:0 0;will-change:transform;
+  background-image:repeating-linear-gradient(180deg,rgba(231,235,239,.035) 0 1px,transparent 1px 34px)}
+html.js-motion.tail-motion .oys-tear .tear .stage.split::before{display:none}
+@media (min-width:900px){html.js-motion.tail-motion .oys-tear .tear .guide{left:calc(12% + 48px);right:48px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:44px;align-items:end}
+  html.js-motion.tail-motion .oys-tear .tear .guide figcaption{font:600 30px/1.2 "Space Grotesk",sans-serif;color:var(--paper);max-width:16ch;margin:0 0 40px}}
+
+/* == B05 own it instead == */
+.oys-tear .turn .solo{padding-top:66px;padding-bottom:34px}
+.oys-tear .turn .lead-big{font-size:var(--fs-h);max-width:24ch}
+.oys-tear .reasons{margin-top:26px;display:grid;gap:12px}
+.oys-tear .reason{position:relative;padding:16px 16px 18px;border:1px solid rgba(223,182,71,.62);border-radius:10px;background:rgba(14,17,21,.55)}
+.oys-tear .reason h3{font-size:22px;color:var(--gold2);padding-right:58px}
+.oys-tear .reason p{margin-top:6px;color:var(--soft)}
+.oys-tear .reason .stamp{position:absolute;right:12px;top:14px;font:600 16px/1 "Space Grotesk";color:var(--gold);letter-spacing:0}
+.oys-tear .best{margin-top:26px;font-size:var(--fs-b);max-width:46ch}
+.oys-tear .done{margin-top:12px;color:var(--soft);max-width:46ch}
+html.js-motion.tail-motion .oys-tear .reason[data-reveal]{transform:translateX(-36px);opacity:0}
+html.js-motion.tail-motion .oys-tear .reason[data-reveal].in{transform:none;opacity:1}
+@media (min-width:900px){.oys-tear .reasons{grid-template-columns:1fr 1fr}}
+
+/* == B06 courses, B07 CRM: each tool once, as a chip == */
+.oys-tear .courses .solo{padding-top:30px;padding-bottom:34px}
+.oys-tear .courses h2+p{margin-top:12px;max-width:46ch;color:var(--soft)}
+.oys-tear .shot{margin-top:22px;margin-right:calc(-1*var(--gut))}
+.oys-tear .sw img{width:100%}
+.oys-tear .sw{overflow:clip;border-radius:10px 0 0 10px;border:1px solid rgba(231,235,239,.18);border-right:0;background:var(--surface)}
+.oys-tear .shot figcaption{margin-top:9px;margin-right:var(--gut);font-size:var(--fs-s);line-height:1.35;color:var(--muted)}
+html.js-motion.tail-motion .oys-tear .shot[data-reveal] img{transform:translateX(-40%);opacity:.1;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
+html.js-motion.tail-motion .oys-tear .shot[data-reveal].in img{transform:none;opacity:1}
+html.js-motion.tail-motion .oys-tear .shot[data-reveal]{opacity:1;transform:none}
+.oys-tear .legend{display:flex;align-items:center;gap:8px;margin-top:24px;font-size:var(--fs-s);color:var(--soft)}
+.oys-tear .grp{margin-top:20px}
+.oys-tear .grp h3,.oys-tear .lbl{font:600 var(--fs-s)/1.3 "Space Grotesk",sans-serif;color:var(--muted)}
+.oys-tear .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.oys-tear .chips li{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 11px;border:1px solid rgba(231,235,239,.2);border-radius:8px;background:rgba(14,17,21,.6);
+  font:500 16px/1.2 "Space Grotesk",sans-serif;letter-spacing:-.01em;color:var(--paper)}
+.oys-tear .chips li.done{border-color:rgba(223,182,71,.8);color:var(--gold2);background:#1d1a10}
+html.js-motion.tail-motion .oys-tear .grp[data-reveal],html.js-motion.tail-motion .oys-tear .chips[data-reveal]{transform:translateX(-44px)}
+html.js-motion.tail-motion .oys-tear .grp[data-reveal].in,html.js-motion.tail-motion .oys-tear .chips[data-reveal].in{transform:none}
+html.js-motion.tail-motion .oys-tear [data-reveal] .done .ck{transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1) .45s}
+html.js-motion.tail-motion .oys-tear [data-reveal].in .done .ck{transform:none}
+.oys-tear .c-proof{margin-top:30px;max-width:52ch}
+.oys-tear .c-proof .d{font-size:22px}
+.oys-tear .c-proof p+p{margin-top:8px;color:var(--soft)}
+
+.oys-tear .crm{--kb:0px}
+.oys-tear .crm-top{padding-top:30px;z-index:5}
+.oys-tear .crm-top h2{position:relative;z-index:2}
+.oys-tear .crm-q{display:block;font-size:var(--fs-h)}
+.oys-tear .yes-zone{display:block;position:relative;margin-top:14px}
+.oys-tear .crm-slip{display:none}
+.oys-tear .yes{position:relative;z-index:2;display:block;font:700 min(50vw,300px)/.84 "Space Grotesk",sans-serif;letter-spacing:-.055em;color:var(--gold);transform-origin:100% 0;white-space:nowrap}
+.oys-tear .crm-rent,.oys-tear .crm-div{display:none}
+.oys-tear .crm-list{padding-bottom:34px}
+.oys-tear .crm-list .lbl{margin-top:24px}
+.oys-tear .crm-any{margin-top:26px;font-size:var(--fs-b);line-height:1.35;max-width:40ch}
+html.js-motion.tail-motion .oys-tear .crm-rent{display:block;position:absolute;z-index:1;top:-8px;bottom:-8px;left:calc(-1*(var(--split)*100vw + var(--gut)));width:50vw;transform-origin:0 0;transform:scaleX(.08);will-change:transform;
+  background-color:var(--rent);background-image:repeating-linear-gradient(180deg,rgba(231,235,239,.035) 0 1px,transparent 1px 34px)}
+html.js-motion.tail-motion .oys-tear .crm-div{display:block;position:absolute;z-index:1;top:-8px;bottom:-8px;left:calc(50vw - var(--split)*100vw - var(--gut) - 1px);width:2px;background:var(--gold);will-change:transform;transform:translateX(-46vw)}
+html.js-motion.tail-motion .oys-tear .yes{transform:scale(.32);opacity:0;will-change:transform}
+html.js-motion.tail-motion .oys-tear .crm-slip{display:flex;align-items:center;position:absolute;z-index:1;left:0;top:18px;width:calc(50vw - var(--split)*100vw - var(--gut) - 18px);max-width:300px;height:40px;padding:0 8px;background:var(--paper);color:#0e1115;font:500 16px/1 Inter,sans-serif;clip-path:var(--zz);opacity:0;will-change:transform}
+html.js-motion.tail-motion .oys-tear .crm-slip .r-due{font-weight:600}
+
+/* == B08 what you get: the deed == */
+.oys-tear .get .solo{padding-top:34px;padding-bottom:76px}
+.oys-tear .deed{margin-top:22px;max-width:560px;color:#1d1606;font:500 16px/1.4 Inter,sans-serif;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.oys-tear .deed-head{background:#f0c75a;padding:14px 14px 11px;border-bottom:3px double #1d1606}
+.oys-tear .deed-head .d{font-size:22px;font-weight:700}
+.oys-tear .deed-head small{display:block;margin-top:4px;font:500 16px/1 Inter}
+.oys-tear .deed li{position:relative;background:#f3d27a;padding:12px 84px 13px 14px;box-shadow:inset 0 1px 0 rgba(29,22,6,.14)}
+.oys-tear .deed li b{display:block;font:700 17px/1.25 "Space Grotesk",sans-serif;letter-spacing:-.01em}
+.oys-tear .deed li span{display:block;margin-top:3px}
+.oys-tear .deed .st{position:absolute;right:12px;top:12px;padding:4px 8px;border:2px solid #7a5a12;border-radius:6px;font:700 16px/1 "Space Grotesk";color:#5d440c;transform:rotate(-6deg)}
+.oys-tear .deed-foot{position:relative;height:14px;background:#f3d27a}
+.oys-tear .deed-foot::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:radial-gradient(circle at 6px 0,#f3d27a 5.5px,transparent 6px) 0 0/12px 8px repeat-x}
+.oys-tear .deed-wrap{overflow:clip;padding:0 10px 18px;margin:0 -10px}
+html:not(.tail-motion) .oys-tear .get{--kb:0px}
+html.js-motion.tail-motion .oys-tear .deed-wrap[data-reveal]{opacity:1;transform:none}
+html.js-motion.tail-motion .oys-tear .deed-wrap .deed{transform:translateY(-100%)}
+html.js-motion.tail-motion .oys-tear .deed-wrap.in .deed{animation:deedFeed 2.2s both}
+html.js-motion.tail-motion .oys-tear .deed .st{opacity:0}
+html.js-motion.tail-motion .oys-tear .deed-wrap.in .st{animation:stamp .3s cubic-bezier(.5,0,.75,0) both}
+html.js-motion.tail-motion .oys-tear .deed-wrap.in li:nth-child(1) .st{animation-delay:.5s}
+html.js-motion.tail-motion .oys-tear .deed-wrap.in li:nth-child(2) .st{animation-delay:.85s}
+html.js-motion.tail-motion .oys-tear .deed-wrap.in li:nth-child(3) .st{animation-delay:1.2s}
+html.js-motion.tail-motion .oys-tear .deed-wrap.in li:nth-child(4) .st{animation-delay:1.55s}
+html.js-motion.tail-motion .oys-tear .deed-wrap.in li:nth-child(5) .st{animation-delay:1.9s}
+@keyframes deedFeed{0%{transform:translateY(-100%)}12%{transform:translateY(-80%)}18%{transform:translateY(-80%)}30%{transform:translateY(-60%)}36%{transform:translateY(-60%)}48%{transform:translateY(-40%)}54%{transform:translateY(-40%)}66%{transform:translateY(-20%)}72%{transform:translateY(-20%)}100%{transform:none}}
+@keyframes stamp{from{opacity:0;transform:scale(1.9) rotate(-16deg)}to{opacity:1;transform:rotate(-6deg)}}
+
+/* == B09 how it works: the collapse (pinned) == */
+.oys-tear .collapse{position:relative}
+.oys-tear .cstage{position:relative;overflow:clip;background-image:linear-gradient(90deg,var(--rent) 0 4%,var(--gold) 4% calc(4% + 2px),transparent calc(4% + 2px))}
+.oys-tear .c-own{position:relative;padding:var(--top) var(--gut) 34px calc(4% + var(--gut))}
+.oys-tear .c-own .wrap{max-width:640px}
+.oys-tear .crest-box{position:relative;width:200px;height:109px}
+.oys-tear .crest{display:block;width:200px;height:109px;transform-origin:0 0;overflow:visible}
+.oys-tear .slot,.oys-tear .ring{display:none}
+.oys-tear .c-line{margin-top:20px;font-size:var(--fs-h)}
+.oys-tear .c-lead{margin-top:10px;color:var(--soft);max-width:44ch}
+.oys-tear .c-rent,.oys-tear .c-div,.oys-tear .c-narrow{display:none}
+.oys-tear .steps{margin-top:16px;display:grid;gap:12px}
+.oys-tear .steps li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.oys-tear .st-n{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:#171b23;border:1px solid rgba(223,182,71,.6);color:var(--gold2);font-size:var(--fs-b);font-weight:700}
+.oys-tear .steps h3{font-size:var(--fs-b);line-height:1.25;margin-top:1px}
+.oys-tear .steps p{margin-top:2px;color:var(--soft);font-size:var(--fs-s);line-height:1.38}
+.oys-tear .c-ask{margin-top:18px;font-size:var(--fs-b)}
+.oys-tear .cstage .cta-big{margin-top:10px}
+@media (min-width:900px){.oys-tear .crest-box,.oys-tear .crest{width:300px;height:163px}}
+/* Short phone screens (Safari with its toolbars, ~660 px tall): the pinned "How it works" stage clipped its last
+   line and its button by 82 px. Tighter spacing and a smaller crest keep all of it inside one screen. */
+@media (max-width:899px) and (max-height:740px){
+  .oys-tear .crest-box,.oys-tear .crest{width:128px;height:70px}
+  .oys-tear .c-line{margin-top:10px}.oys-tear .c-lead{margin-top:6px}
+  .oys-tear .steps{margin-top:10px;gap:8px}.oys-tear .steps p{line-height:1.3}
+  .oys-tear .c-ask{margin-top:10px}.oys-tear .cstage .cta-big{margin-top:8px}
+  .oys-tear .c-own{padding-bottom:16px}
+}
+@media (max-width:899px) and (max-height:600px){
+  .oys-tear .crest-box,.oys-tear .crest{width:96px;height:52px}
+  .oys-tear .c-lead{display:none}
+}
+/* Same for the pinned tear (B04) on the shortest phone screens: shorter receipt lines keep its last lines inside. */
+@media (max-width:899px) and (max-height:640px){.oys-tear .tear .r-line{height:38px}.oys-tear .tear .cl,.oys-tear .tear .cr{padding-top:54px}}
+@media (max-width:899px) and (max-height:560px){
+  .oys-tear .tear .r-line{height:32px}
+  .oys-tear .steps{gap:6px}.oys-tear .steps p{line-height:1.25}.oys-tear .c-ask{margin-top:6px}.oys-tear .c-own{padding-bottom:8px}
+}
+html.js-motion.tail-motion .oys-tear [data-scene]{height:calc(100svh + var(--span)*1svh)}
+html.js-motion.tail-motion .oys-tear [data-stage]{position:sticky;top:0;height:100svh;overflow:clip}
+html.js-motion.tail-motion .oys-tear [data-stage].split::after{display:none}
+html.js-motion.tail-motion .oys-tear .div-svg{display:block}
+html.js-motion.tail-motion .oys-tear .r-perf,html.js-motion.tail-motion .oys-tear .r-hole,html.js-motion.tail-motion .oys-tear .t-back{display:block}
+html.js-motion.tail-motion .oys-tear .tear .r-strike{display:none}
+html.js-motion.tail-motion .oys-tear .tear .r-perf{transform:scaleX(0)}
+html.js-motion.tail-motion .oys-tear .tear .r-hole{visibility:hidden}
+html.js-motion.tail-motion .oys-tear .tile::before{content:"";position:absolute;inset:0;border:1.5px dashed rgba(223,182,71,.4);border-radius:6px}
+html.js-motion.tail-motion .oys-tear .tear .t-in,html.js-motion.tail-motion .oys-tear .tear .t-end{visibility:hidden}
+html.js-motion.tail-motion .oys-tear .tear .r-foot .px{clip-path:inset(0 100% 0 0)}
+html.js-motion.tail-motion .oys-tear .cstage{background-image:none}
+html.js-motion.tail-motion .oys-tear .c-own{padding-left:var(--gut)}
+html.js-motion.tail-motion .oys-tear .cstage .c-rent{display:block;position:absolute;top:0;bottom:0;left:0;width:50%;z-index:3;background-color:var(--rent);will-change:transform;
+  background-image:repeating-linear-gradient(180deg,rgba(231,235,239,.035) 0 1px,transparent 1px 34px);padding:var(--top) var(--pad) 0 var(--gut)}
+html.js-motion.tail-motion .oys-tear .cstage .c-div{display:block;position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:2px;background:var(--gold);z-index:4;will-change:transform}
+html.js-motion.tail-motion .oys-tear .cstage .c-narrow{display:block;position:absolute;left:calc(50% + var(--pad));right:var(--gut);z-index:1;font-size:var(--fs-h)}
+html.js-motion.tail-motion .oys-tear .cstage .c-own{height:100%}
+html.js-motion.tail-motion .oys-tear .crest{will-change:transform}
+html.js-motion.tail-motion .oys-tear .slot{display:block;position:absolute;inset:-8px;border:1.5px dashed rgba(223,182,71,.45);border-radius:10px}
+html.js-motion.tail-motion .oys-tear .ring{display:block;position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;border:2px solid var(--gold);opacity:0;pointer-events:none}
+html.js-motion.tail-motion .oys-tear .c-line,html.js-motion.tail-motion .oys-tear .c-in{visibility:hidden}
+.oys-tear .c-rent .rcpt{margin-top:26px;max-width:260px}
+.oys-tear .c-rent .r-line{height:30px}
+
+/* == B10 the fine print and the last screen == */
+.oys-tear .fine{position:relative;border-left:2px solid var(--gold)}
+.oys-tear .fine .wrap{max-width:720px}
+.oys-tear .faq-sec{padding:40px var(--gut) 18px}
+.oys-tear .faq{margin-top:20px;display:grid;gap:0}
+.oys-tear .faq div{padding:16px 0 18px;border-top:2px dashed rgba(231,235,239,.16)}
+.oys-tear .faq dt{font:600 20px/1.25 "Space Grotesk",sans-serif;letter-spacing:-.015em}
+.oys-tear .faq dd{margin-top:6px;color:var(--soft)}
+.oys-tear .more{margin-top:10px;padding-top:18px;border-top:2px dashed rgba(231,235,239,.16);color:var(--soft)}
+.oys-tear .last{display:flex;flex-direction:column;gap:26px;padding:30px var(--gut) calc(20px + env(safe-area-inset-bottom))}
+.oys-tear .last .d.final{font-size:var(--fs-h)}
+.oys-tear .last .see{margin-top:12px;color:var(--soft);max-width:44ch}
+.oys-tear .last .yours{margin-top:22px;font-size:var(--fs-h);max-width:20ch}
+.oys-tear .last .ask2{margin-top:24px;font-size:var(--fs-b)}
+.oys-tear .last .cta-big{margin-top:12px}
+.oys-tear .last .cta-note{margin-top:10px}
+.oys-tear .endmark{display:flex;flex-direction:column;gap:14px}
+.oys-tear .endmark svg{width:min(48vw,260px);height:auto}
+.oys-tear .ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid rgba(231,235,239,.14);color:var(--muted);font-size:var(--fs-s)}
+@media (min-width:900px){
+  .oys-tear .solo>.wrap{max-width:1180px}
+  .oys-tear .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:72px;align-items:start}
+  .oys-tear .cols>.col>:first-child{margin-top:0}
+  .oys-tear .lead,.oys-tear .hero-sub,.oys-tear .attacks,.oys-tear .courses h2+p,.oys-tear .best,.oys-tear .done,.oys-tear .c-lead,.oys-tear .faq dd,.oys-tear .see,.oys-tear .p-more p,.oys-tear .p-lab,.oys-tear .cta-note,.oys-tear .reason p,.oys-tear .steps p{font-size:22px;line-height:1.45}
+  .oys-tear .p-grid p+p{font-size:19px}
+  .oys-tear .proof .cols{margin-top:6px}.oys-tear .p-grid{margin-top:0;padding-top:0;border-top:0}
+  .oys-tear .slips{margin-top:0}.oys-tear .kids{margin-top:0}
+  .oys-tear .shot{margin-right:0}.oys-tear .sw{border-radius:10px;border-right:1px solid rgba(231,235,239,.18)}.oys-tear .shot figcaption{margin-right:0}
+  .oys-tear .reason h3{font-size:28px}.oys-tear .reasons{gap:18px}.oys-tear .reason{padding:22px 22px 24px}
+  .oys-tear .chips li{min-height:42px;font-size:18px;padding:0 14px}
+  .oys-tear .get .cols{display:block}.oys-tear .get .deed-wrap{margin-top:26px}
+  .oys-tear .deed{max-width:none}.oys-tear .deed ul{display:grid;grid-template-columns:1fr 1fr}.oys-tear .deed li:last-child{grid-column:1/-1}.oys-tear .deed li b{font-size:21px}.oys-tear .deed li span{font-size:18px}
+  .oys-tear .faq{grid-template-columns:1fr 1fr;column-gap:56px}.oys-tear .faq dt{font-size:24px}
+  .oys-tear .fine .wrap{max-width:1180px}.oys-tear .last .wrap{max-width:1180px}
+  .oys-tear .last .final,.oys-tear .last .yours{font-size:44px}
+  .oys-tear .c-own .wrap{max-width:1180px}
+  .oys-tear .steps h3{font-size:22px}
+  .oys-tear .ask p{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){}
+
+
+/* == cross-it-out: the ending == */
+
+/* Self-hosted, OFL: Space Grotesk (Florian Karsten) and Inter (Rasmus Andersson), latin subset, variable weight */
+@property --t { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.oys-own {
+  --ink: #0e1115;
+  --surface: #15181e;
+  --paper: #e7ebef;
+  --gold: #dfb647;
+  --gold-hi: #f0c75a;
+  --aqua: #62b8c5;
+  --muted: #929caa;
+  --rent: #cbd1d8;      /* the cold grey of renting */
+  --ink-2: #353c47;     /* secondary text on the cold grey (7.3:1) */
+  --gut: 16px;
+  --pad: 32px;
+  --bar-h: 56px;
+  --display: "Space Grotesk", "Arial Narrow", Arial, sans-serif;
+  --body: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+.oys-own { scroll-behavior: auto; -webkit-text-size-adjust: 100%; scrollbar-color: var(--gold) var(--ink); }
+.oys-own { margin: 0; background: var(--ink); color: var(--paper); font: 400 17px/1.5 var(--body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+.oys-own ::selection { background: var(--gold-hi); color: var(--ink); }
+.oys-own a { color: inherit; }
+.oys-own p, .oys-own figure, .oys-own ul, .oys-own ol { margin: 0; }
+.oys-own ul, .oys-own ol { padding: 0; list-style: none; }
+.oys-own h1, .oys-own h2, .oys-own h3 { margin: 0; font-weight: inherit; }
+.oys-own img { display: block; max-width: 100%; height: auto; background: var(--surface); }
+.oys-own :focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 3px; }
+.oys-own .rent :focus-visible { outline-color: var(--ink); }
+.oys-own .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 var(--gut); }
+.oys-own section, .oys-own .wall-scene { scroll-margin-top: 0; }
+
+/* ---------- type primitives ---------- */
+.oys-own .mask { display: block; overflow: clip; padding: .08em 0 .26em; margin: -.08em 0 -.26em; }
+.oys-own .fit { display: inline-block; white-space: nowrap; font-family: var(--display); font-weight: 700; line-height: .84; letter-spacing: -.055em; }
+.oys-own .ch, .oys-own .w { display: inline-block; }
+.oys-own .w { white-space: nowrap; }
+html.js-motion.tail-motion .oys-own [data-chars].is-split .ch { transform: translateY(118%); }
+html.js-motion.tail-motion .oys-own [data-chars].is-split.in .ch { transform: none; transition: transform .8s var(--ease-out) calc(var(--i, 0) * 26ms + var(--d, 0ms)); }
+html.js-motion.tail-motion .oys-own [data-rise] { opacity: 0; transform: translateY(14px); }
+html.js-motion.tail-motion .oys-own [data-rise].in { opacity: 1; transform: none; transition: opacity .4s ease-out, transform .6s var(--ease-out); }
+.oys-own .gold { color: var(--gold-hi); }
+.oys-own .lead { font-size: 18px; line-height: 1.5; max-width: 36ch; }
+
+/* ---------- the gold pen (recipe 08): one path per stroke, drawn by --t ---------- */
+.oys-own .pen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.oys-own .pen path { fill: none; stroke: var(--gold-hi); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: calc(1.004 - var(--t) * 1.004); }
+
+/* ---------- buttons ---------- */
+.oys-own .cta-q { font: 500 20px/1.35 var(--display); letter-spacing: -.01em; margin-bottom: 14px; max-width: 30ch; }
+.oys-own .sec-cta { margin-top: 24px; }
+
+/* ---------- sticky bar (the CTA on every screen) ---------- */
+.oys-own .mark { display: inline-flex; align-items: center; gap: 12px; font: 600 18px/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
+.oys-own .mark svg { width: 70px; height: 38px; display: block; }
+
+/* =========================================================
+   RENTING: the cold grey (B01 to B04)
+   ========================================================= */
+.oys-own .rent { background: var(--rent); color: var(--ink); }
+
+/* B01 hero */
+.oys-own .hero { min-height: 100svh; display: flex; flex-direction: column; padding: 12px 0 20px; }
+.oys-own .hero .wrap { flex: 1; display: flex; flex-direction: column; }
+.oys-own .hero-top { display: flex; align-items: center; min-height: 44px; }
+.oys-own .hero h1 { margin-top: 16px; }
+.oys-own .h-stop { font-size: calc((100vw - 32px) * .44); }
+.oys-own .h-rent { font-size: calc((100vw - 32px) * .285); }
+.oys-own .h-yours { font-family: var(--display); font-weight: 600; letter-spacing: -.035em; line-height: 1; font-size: calc((100vw - 32px) * .087); margin-top: .18em; }
+.oys-own .own-band { display: block; background: var(--ink); color: var(--gold-hi); margin: 14px calc(var(--gut) * -1) 0; padding: 12px var(--gut) 8px; }
+.oys-own .h-own { font-size: calc((100vw - 32px) * .3); }
+html.js-motion.tail-motion .oys-own .own-band { clip-path: inset(0 100% 0 0); animation: band-in .8s var(--ease-out) .55s forwards; }
+@keyframes band-in { to { clip-path: inset(0 0 0 0); } }
+.oys-own .hero-sub { font: 500 17px/1.45 var(--body); color: var(--ink); margin-top: 16px; max-width: 40ch; }
+.oys-own .hero-cta { margin-top: 14px; }
+.oys-own .hero-cta .cta-q { font: 500 16px/1.45 var(--body); margin-bottom: 10px; color: var(--ink-2); max-width: 40ch; }
+.oys-own .strip { margin-top: 14px; }
+.oys-own .strip li { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.oys-own .strip b { color: var(--ink); font-weight: 700; font-family: var(--display); }
+
+/* B02 proof: figures as type */
+.oys-own .proof { padding: var(--pad) 0 40px; }
+.oys-own .pf-kick { font: 500 20px/1.3 var(--display); letter-spacing: -.01em; }
+.oys-own .pf-h { display: block; margin-top: 4px; }
+.oys-own .pf-h .fit { font-size: calc((100vw - 32px) * .155); }
+.oys-own .pf-sub { margin-top: 12px; color: var(--ink-2); font-size: 17px; max-width: 40ch; }
+.oys-own .pf-sub b { color: var(--ink); font-weight: 600; }
+.oys-own .num { font-family: var(--display); font-weight: 700; letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oys-own .pf-row { display: flex; align-items: flex-end; gap: 14px; margin-top: 22px; }
+.oys-own .pf-big { font-size: 34vw; margin: -.12em 0 -.1em -.04em; }
+.oys-own .pf-cap { font: 600 20px/1.2 var(--display); letter-spacing: -.02em; padding-bottom: .9em; }
+.oys-own .pf-wide { position: relative; margin-top: 22px; }
+.oys-own .pf-wide .num { font-size: calc((100vw - 32px) * .262); margin: 0 0 0 -.03em; }
+.oys-own .pf-wide .pf-cap { padding: 14px 0 0; }
+.oys-own .pf-note { margin-top: 8px; font-size: 16px; line-height: 1.45; color: var(--ink-2); max-width: 38ch; }
+.oys-own .pf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+.oys-own .pf-two > div { min-width: 0; }
+.oys-own .pf-two .num { font-size: 18vw; margin-left: -.04em; }
+.oys-own .pf-two .unit { font-size: .3em; letter-spacing: -.02em; margin-left: .06em; }
+.oys-own .pf-two .pf-cap { padding: 8px 0 0; font-size: 17px; }
+.oys-own .pf-zero { margin-top: 22px; }
+.oys-own .pf-zero .pf-big { font-size: 32vw; }
+.oys-own .pf-zero .pf-cap { padding-bottom: .5em; font-size: 17px; }
+.oys-own .pf-zero .mil { display: block; font: 700 36px/1 var(--display); letter-spacing: -.05em; margin: 6px 0 6px -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* a real screen, set as a figure in the poster: framed by the pen, captioned in type, never a ground */
+.oys-own .fig { position: relative; margin-top: 24px; padding: 10px; }
+.oys-own .fig img { border-radius: 6px; width: 100%; }
+.oys-own .fig figcaption { margin-top: 14px; font-size: 16px; line-height: 1.5; max-width: 40ch; }
+.oys-own .fig figcaption b { display: block; font: 600 20px/1.25 var(--display); letter-spacing: -.015em; margin-bottom: 2px; }
+.oys-own .rent .fig figcaption { color: var(--ink-2); }
+.oys-own .rent .fig figcaption b { color: var(--ink); }
+.oys-own .own .fig figcaption { color: var(--paper); }
+.oys-own .own .fig figcaption b { color: var(--gold-hi); }
+.oys-own .fig-learn { margin-left: -10px; margin-right: -10px; }
+.oys-own .fig-learn { display: grid; grid-template-columns: 54% 1fr; column-gap: 16px; align-items: end; }
+.oys-own .fig-learn img { width: 100%; }
+.oys-own .fig-learn figcaption { margin-top: 0; }
+.oys-own .fig-hub { margin-left: -10px; margin-right: -10px; }
+.oys-own .pf-after { margin-top: 18px; font-size: 17px; line-height: 1.55; max-width: 40ch; }
+.oys-own .pf-after + .pf-after { margin-top: 10px; color: var(--ink-2); }
+
+/* B03 the problem */
+.oys-own .problem { padding: 8px 0 var(--pad); }
+.oys-own .pb-h { font: 700 30px/1.1 var(--display); letter-spacing: -.03em; max-width: 18ch; }
+.oys-own .roll { margin-top: 16px; font: 600 21px/1.35 var(--display); letter-spacing: -.015em; }
+.oys-own .roll li { display: inline; }
+.oys-own .roll li + li::before { content: " / "; color: var(--ink-2); font-weight: 500; }
+.oys-own .pains { margin-top: 20px; }
+.oys-own .pains li { font: 500 19px/1.35 var(--display); letter-spacing: -.012em; margin-top: 10px; max-width: 30ch; }
+.oys-own .kids { margin-top: 20px; font: 700 25px/1.15 var(--display); letter-spacing: -.025em; max-width: 18ch; }
+.oys-own .attacks { margin-top: 10px; font-size: 17px; line-height: 1.5; color: var(--ink-2); max-width: 38ch; }
+
+/* B04 the wall (signature, pinned): each gold strike drags the ink in behind it */
+.oys-own .wall-scene { background: var(--rent); position: relative; }
+.oys-own .wall-stage { display: flex; flex-direction: column; background: var(--ink); }
+.oys-own .wall { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; flex: 1; }
+.oys-own .row, .oys-own .wall-head { position: relative; display: grid; grid-template: 1fr / 1fr; background: var(--rent); box-shadow: 0 1px 0 var(--rent); }
+.oys-own .row { flex: 1 1 auto; --t: 1; }
+.oys-own .wall-head { flex: none; --t: 0; }
+html.js-motion.tail-motion .oys-own .row { --t: 0; }
+.oys-own .lay { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; padding: 6px var(--gut) 10px; min-width: 0; }
+.oys-own .wall-head .lay { padding-top: 16px; padding-bottom: 10px; }
+.oys-own .lay-rent { color: var(--ink); }
+.oys-own .lay-own { background: var(--ink); color: var(--muted); box-shadow: 0 1px 0 var(--ink), 0 -1px 0 var(--ink); clip-path: inset(-1px calc((1 - var(--t)) * 100%) -1px 0); }
+.oys-own .wh-a { font: 600 24px/1.15 var(--display); letter-spacing: -.025em; }
+.oys-own .wh-b { margin-top: 4px; font: 400 16px/1.45 var(--body); }
+.oys-own .wall-head .lay-own .wh-a, .oys-own .wall-head .lay-own .wh-b { color: var(--paper); }
+.oys-own .w-name { display: block; font-family: var(--display); font-weight: 700; line-height: .84; letter-spacing: -.055em; text-transform: uppercase; white-space: nowrap; font-size: 22vw; }
+.oys-own .w-name > span { display: inline-block; }
+.oys-own .w-note { font: 500 16px/1.35 var(--body); margin-top: 8px; white-space: nowrap; }
+.oys-own .lay-rent .w-note { color: var(--ink-2); }
+.oys-own .lay-own .w-note { color: var(--gold-hi); }
+.oys-own .lay-own .w-note b { font-weight: 600; }
+.oys-own .lay-own .w-note .done { color: var(--paper); }
+.oys-own .lay-own .w-name > span { text-decoration: line-through var(--gold-hi) .08em; }
+html.has-pens .oys-own .lay-own .w-name > span { text-decoration: none; }
+html.js-motion.tail-motion .oys-own .wall-scene.is-pinned { height: calc(100svh + var(--span, 140) * 1svh); }
+html.js-motion.tail-motion .oys-own .wall-scene.is-pinned .wall-stage { position: sticky; top: 0; height: 100svh; overflow: clip; padding-bottom: var(--bar-h); }
+.oys-own .wall.measuring { flex: none; }
+.oys-own .wall.measuring .row { flex: none; }
+
+/* =========================================================
+   OWNING: warm ink and gold from here down (B05 to B10)
+   ========================================================= */
+.oys-own .own { background: var(--ink); color: var(--paper); }
+.oys-own .own section, .oys-own section.own { padding: var(--pad) 0; }
+
+/* B05 the turn */
+.oys-own .turn { background: radial-gradient(85% 22% at 50% 10%, rgba(223, 182, 71, .14), rgba(223, 182, 71, 0) 72%), var(--ink); }
+.oys-own .tn-a { display: block; font: 600 26px/1.1 var(--display); letter-spacing: -.02em; }
+.oys-own .tn-b .fit { font-size: calc((100vw - 32px) * .36); color: var(--gold-hi); }
+.oys-own .tn-c { display: block; font: 600 34px/1.05 var(--display); letter-spacing: -.03em; margin-top: 2px; }
+.oys-own .tn-p { margin-top: 16px; }
+.oys-own .reasons { margin-top: 26px; }
+.oys-own .reasons li { margin-top: 20px; }
+.oys-own .reasons li:first-child { margin-top: 0; }
+.oys-own .reasons .fit { color: var(--paper); }
+.oys-own .reasons .r-gold .fit { color: var(--gold-hi); }
+.oys-own .reasons p { margin-top: 8px; font-size: 17px; line-height: 1.5; max-width: 38ch; }
+.oys-own .best { margin-top: 26px; font: 600 22px/1.3 var(--display); letter-spacing: -.015em; color: var(--gold-hi); max-width: 26ch; }
+.oys-own .done-line { margin-top: 12px; font-size: 18px; line-height: 1.5; max-width: 36ch; }
+
+/* B06 LMS: grouped names, the three already replaced struck in gold */
+.oys-own .lms-h .l1 .fit { font-size: calc((100vw - 32px) * .109); }
+.oys-own .lms-h .l2 .fit { font-size: calc((100vw - 32px) * .28); color: var(--gold-hi); }
+.oys-own .lms .lead { margin-top: 16px; }
+.oys-own .legend { margin-top: 12px; font-size: 16px; line-height: 1.5; max-width: 38ch; }
+.oys-own .legend b { color: var(--gold-hi); font-weight: 600; }
+.oys-own .stack { margin-top: 20px; }
+.oys-own .grp { font: 600 16px/1.3 var(--body); color: var(--gold-hi); margin: 20px 0 6px; }
+.oys-own .grp:first-child { margin-top: 0; }
+.oys-own .names { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.oys-own .sl { position: relative; display: block; padding: 3px 0; min-width: 0; }
+.oys-own .nm { display: inline-block; font: 600 19px/1.25 var(--display); letter-spacing: -.02em; color: var(--paper); max-width: 100%; }
+.oys-own .sl.done .nm { color: var(--muted); text-decoration: line-through var(--gold-hi) 3px; }
+html.has-pens .oys-own .sl.done .nm { text-decoration: none; }
+.oys-own .lms-proof { margin-top: 22px; font-size: 18px; line-height: 1.5; max-width: 36ch; }
+.oys-own .lms-proof b { color: var(--gold-hi); font-weight: 600; }
+
+/* B07 CRM: "Yes." is the biggest word on the page */
+.oys-own .crm-q { display: block; font: 600 27px/1.1 var(--display); letter-spacing: -.025em; white-space: nowrap; }
+.oys-own .yes-wrap { display: block; margin-top: 6px; }
+.oys-own .yes { font-size: calc((100vw - 32px) * .55); color: var(--gold-hi); letter-spacing: -.07em; line-height: .8; padding-bottom: .04em; }
+.oys-own .crm-sub { margin-top: 20px; font: 600 16px/1.3 var(--body); color: var(--gold-hi); }
+.oys-own .done-rows { margin-top: 8px; }
+.oys-own .done-rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 2px 0; }
+.oys-own .done-rows .q { font: 500 20px/1.3 var(--display); letter-spacing: -.02em; color: var(--paper); text-decoration: line-through var(--gold-hi) 2px; }
+.oys-own .done-rows .a { font: 700 20px/1.3 var(--display); letter-spacing: -.02em; color: var(--gold-hi); display: inline-block; transform-origin: 100% 60%; }
+html.js-motion.tail-motion .oys-own .done-rows .a { opacity: 0; transform: scale(1.9) rotate(-9deg); }
+html.js-motion.tail-motion .oys-own .done-rows li.in .a { opacity: 1; transform: none; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), opacity .12s; }
+.oys-own .two { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.oys-own .two li { font: 500 19px/1.35 var(--display); letter-spacing: -.015em; padding: 2px 0; min-width: 0; }
+.oys-own .crm-end { margin-top: 24px; }
+.oys-own .crm-end .e1 { font: 600 28px/1.1 var(--display); letter-spacing: -.025em; }
+.oys-own .crm-end .e2 { margin-top: 6px; font: 500 21px/1.3 var(--display); letter-spacing: -.015em; color: var(--gold-hi); max-width: 22ch; }
+
+/* B08 what you get */
+.oys-own .get-h .fit, .oys-own .how-h .fit { font-size: calc((100vw - 32px) * .2); }
+.oys-own .get-list { margin-top: 20px; }
+.oys-own .get-list li { margin-top: 16px; max-width: 40ch; }
+.oys-own .get-list li:first-child { margin-top: 0; }
+.oys-own .get-list b { display: block; font: 700 24px/1.15 var(--display); letter-spacing: -.025em; color: var(--gold-hi); }
+.oys-own .get-list span { display: block; margin-top: 4px; font-size: 17px; line-height: 1.5; }
+
+/* B09 how it works: a real sequence, so the steps carry numbers */
+.oys-own .how .lead { margin-top: 14px; }
+.oys-own .how .lead b { color: var(--gold-hi); font-weight: 600; }
+.oys-own .steps { margin-top: 20px; }
+.oys-own .steps li { display: grid; grid-template-columns: 60px 1fr; gap: 12px; margin-top: 16px; align-items: start; }
+.oys-own .steps .n { font: 700 80px/.8 var(--display); letter-spacing: -.06em; color: var(--gold-hi); }
+.oys-own .steps b { display: block; font: 700 22px/1.2 var(--display); letter-spacing: -.02em; }
+.oys-own .steps span { display: block; margin-top: 4px; font-size: 17px; line-height: 1.5; }
+
+/* B10 questions owners ask, then the last ask */
+.oys-own .close { padding-bottom: 28px !important; }
+.oys-own .faq-h { font: 700 28px/1.1 var(--display); letter-spacing: -.025em; }
+.oys-own .faq { margin-top: 6px; }
+.oys-own .faq li { font-size: 16px; line-height: 1.6; margin-top: 14px; max-width: 60ch; }
+.oys-own .faq .q { font: 600 17px/1.35 var(--display); color: var(--gold-hi); }
+.oys-own .more { margin-top: 16px; font-size: 16px; line-height: 1.6; }
+.oys-own a.link { color: var(--gold-hi); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; font-weight: 600; }
+.oys-own a.link:hover { text-decoration-thickness: 2px; }
+.oys-own .final { margin-top: 36px; }
+.oys-own .final-h { font: 700 28px/1.12 var(--display); letter-spacing: -.025em; max-width: 18ch; }
+.oys-own .final p { margin-top: 12px; font-size: 18px; line-height: 1.5; max-width: 36ch; }
+.oys-own .final .yours b { color: var(--gold-hi); font-weight: 600; }
+.oys-own .km-big { display: block; width: 40%; max-width: 300px; height: auto; overflow: visible; margin-top: 30px; }
+.oys-own .km-big polygon { stroke-width: 1.6; stroke-linejoin: round; }
+.oys-own .km-big .slit { fill: var(--ink); }
+html.js-motion.tail-motion .oys-own .km-big polygon { stroke-dasharray: 1 1; stroke-dashoffset: 1; fill-opacity: 0; transition: stroke-dashoffset 1s var(--ease-out), fill-opacity .45s .7s; }
+html.js-motion.tail-motion .oys-own .km-big polygon.m { transition-delay: .25s, .85s; }
+html.js-motion.tail-motion .oys-own .km-big .slit { opacity: 0; transition: opacity .3s 1.1s; }
+html.js-motion.tail-motion .oys-own .km-big.in polygon { stroke-dashoffset: 0; fill-opacity: 1; }
+html.js-motion.tail-motion .oys-own .km-big.in .slit { opacity: 1; }
+.oys-own .ask { display: block; margin-top: 24px; }
+.oys-own .ask .fit { font-size: calc((100vw - 32px) * .1); }
+.oys-own .close-cta { margin-top: 20px; }
+.oys-own .sign-name { margin-top: 18px; font: 600 16px/1.4 var(--display); }
+
+/* ---------- desktop: two columns from 1024 px, one left margin, 18 px body ---------- */
+@media (min-width: 900px) {
+  .oys-own .wall { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+  .oys-own .wall.measuring { grid-auto-rows: auto; }
+  .oys-own .wall .row:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .oys-own .lay { padding: 14px 64px 18px; }
+  html.js-motion.tail-motion .oys-own .wall-scene.is-pinned .wall-stage { padding-bottom: 104px; }
+  .oys-own .wall-head .lay { padding-left: 64px; padding-right: 64px; }
+}
+@media (min-width: 1024px) {
+  .oys-own { --gut: 64px; --pad: 88px; }
+  .oys-own { font-size: 18px; }
+  .oys-own .pf-note, .oys-own .pf-after, .oys-own .reasons p, .oys-own .get-list span, .oys-own .steps span, .oys-own .faq li, .oys-own .attacks, .oys-own .fig figcaption, .oys-own .legend, .oys-own .more, .oys-own .strip li, .oys-own .hero-cta .cta-q { font-size: 18px; }
+  .oys-own .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 80px; align-items: start; }
+  .oys-own .split.stick > .col-a { position: sticky; top: 64px; }
+  /* hero: the poster left, the offer right, centered in the screen */
+  .oys-own .hero { padding: 24px 0 40px; }
+  .oys-own .hero .wrap { justify-content: center; }
+  .oys-own .hero-top { position: absolute; top: 24px; }
+  .oys-own .hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 80px; align-items: end; margin-top: 56px; }
+  .oys-own .hero h1 { margin-top: 0; }
+  .oys-own .own-band { margin-right: 0; }
+  .oys-own .hero-sub { font-size: 20px; margin-top: 0; }
+  .oys-own .h-stop, .oys-own .h-rent, .oys-own .h-own, .oys-own .h-yours { font-size: 8vw; }
+  /* proof */
+  .oys-own .proof { padding-top: 88px; }
+  .oys-own .pf-big, .oys-own .pf-zero .pf-big { font-size: 220px; }
+  .oys-own .pf-two .num { font-size: 150px; }
+  .oys-own .pf-two { margin-top: 0; }
+  .oys-own .fig-learn, .oys-own .fig-hub { margin-left: 0; margin-right: 0; }
+  .oys-own .fig-learn { grid-template-columns: 60% 1fr; column-gap: 24px; }
+  .oys-own .problem { padding: 72px 0 var(--pad); }
+  .oys-own .pb-h { font-size: 44px; max-width: 16ch; }
+  .oys-own .roll { font-size: 26px; }
+  .oys-own .pains { margin-top: 0; }
+  .oys-own .pains li { font-size: 24px; margin-top: 18px; }
+  .oys-own .pains li:first-child { margin-top: 0; }
+  .oys-own .kids { font-size: 32px; }
+  .oys-own .reasons { margin-top: 0; }
+  .oys-own .two { grid-template-columns: repeat(2, 1fr); }
+  .oys-own .stack { margin-top: 0; }
+  .oys-own .nm { font-size: 24px; }
+  .oys-own .get-list { margin-top: 0; }
+  .oys-own .get-list b { font-size: 28px; }
+  .oys-own .steps { margin-top: 0; }
+  .oys-own .steps li:first-child { margin-top: 0; }
+  .oys-own .steps b { font-size: 26px; }
+  .oys-own .final { margin-top: 0; }
+  .oys-own .faq-h { font-size: 34px; }
+  .oys-own .km-big { width: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+}
+
+
+/* == seams: the ending on the campus page == */
+/* a curtain over the finished campus: above the fixed world, its signs and the door sign */
+.oys-tear, .oys-own { position: relative; z-index: 3; }
+.oys-tear { background: var(--base); box-shadow: 0 -40px 60px -10px rgba(14, 17, 21, 0.9); }
+.oys-tear::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: linear-gradient(90deg, transparent, rgba(223, 182, 71, 0.75), transparent); z-index: 7; pointer-events: none; }
+/* the close's sections are as tall as their content: the core's planned min-height (a world-pacing rule for the
+   campus beats) left up to 700 px of empty dark screen under them, and after the last button (Ziv, 02-Dec) */
+.oys-own section[data-beat] { min-height: 0; }
+/* the campus page's own sticky-card rule must not reach the ending's columns */
+.oys-own .wrap.stick { position: static; top: auto; }
+/* buttons are the campus page's own (dark label on gold); the ending's link color must not reach them */
+.oys-own a.btn-gold, .oys-tear a.btn-gold { color: #0e1115; }
+.oys-own .sec-cta .btn, .oys-own .close-cta .btn { margin-top: 12px; }
+.oys-tear .tear h2 { text-wrap: balance; }
+/* the campus header stays on screen: the receipt's Due | Yours counter and its columns sit below it */
+.oys-tear .chip { top: calc(var(--head, 56px) + 6px); }
+.oys-tear .tear .cl, .oys-tear .tear .cr { padding-top: calc(var(--head, 56px) + 54px); }
+html.js-motion.tail-motion .oys-tear .tear .guide { top: calc(var(--head, 56px) + 54px); }
+html.js-motion.tail-motion .oys-tear .tear .guide img { max-height: calc(100svh - var(--head, 56px) - 54px - 160px); }
+/* short phones (iPhone SE, a phone with its toolbars showing): every line and its slot keep one pitch, so each strip
+   still flies straight across; only the pitch, the heading and the paddings shrink */
+@media (max-width: 899px) and (max-height: 700px) {
+  .oys-tear .tear .cl, .oys-tear .tear .cr { padding-top: calc(var(--head, 56px) + 46px); padding-bottom: 92px; }
+  .oys-tear .tear .r-line { height: 40px; }
+  .oys-tear .tear .tile { height: 36px; margin-bottom: 4px; }
+  .oys-tear .tear .cr h2 { font-size: 24px; }
+  .oys-tear .tear .tiles { margin-top: 12px; }
+}
+@media (max-width: 899px) and (max-height: 620px) {
+  .oys-tear .tear .r-line { height: 34px; }
+  .oys-tear .tear .tile { height: 31px; margin-bottom: 3px; }
+  .oys-tear .tear .cr h2 { font-size: 21px; }
+  .oys-tear .tear .r-head { padding: 9px 8px 7px; }
+  .oys-tear .tear .r-foot { padding: 6px 8px 12px; font-size: 14px; }
+  .oys-tear .tear .t-end { font-size: 15px; margin-top: 8px; }
+}
+@media (max-width: 899px) and (max-height: 560px) {
+  .oys-tear .tear .cl, .oys-tear .tear .cr { padding-top: calc(var(--head, 56px) + 44px); padding-bottom: 84px; }
+  .oys-tear .tear .r-line { height: 30px; }
+  .oys-tear .tear .tile { height: 27px; margin-bottom: 3px; }
+  .oys-tear .tear .t-in { font-size: 15px; }
+}

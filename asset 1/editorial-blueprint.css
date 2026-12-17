@@ -1,0 +1,35 @@
+/* Campus B01 editorial content enhancement. All other sections untouched. */
+#b01 .hero-copy { gap: 14px; }
+#b01 h1 { max-width: 11em; }
+#b01 .own-band { width: auto; margin: .09em 0 0; padding: 0; background: transparent; color: var(--gold-2); font-size: clamp(4rem, 9vw, 8.5rem); line-height: .93; }
+#b01 .lead { max-width: 29em; color: var(--soft); }
+#b01 .strip { width: 100%; max-width: 35rem; display: grid; grid-template-columns: .9fr 1.3fr 1fr; gap: 0; margin-top: 8px; padding: 15px 0 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#b01 .strip li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 12px; font-weight: 400; font-size: .8rem; line-height: 1.35; }
+#b01 .strip li:first-child { padding-left: 0; }
+#b01 .strip li + li { border-left: 1px solid var(--line); }
+#b01 .strip li::before { display: none; }
+#b01 .strip strong { font: 700 clamp(1.35rem, 2.5vw, 2.25rem)/1 var(--f-display); color: var(--gold-2); letter-spacing: -.045em; white-space: nowrap; }
+#b01 .strip small { font: inherit; color: var(--soft); }
+#b01 .tally-note { font-size: .8rem; color: var(--muted); }
+#b01 .hero-more .plate { background: transparent; border: 0; border-left: 2px solid var(--gold); border-radius: 0; box-shadow: none; padding: 0 0 0 18px; }
+#b01 .hero-more .plate p { color: var(--soft); }
+#b01 .hero-more .act .btn { min-height: 44px; background: transparent; color: var(--gold-2); border: 1px solid var(--line); box-shadow: none; }
+#b01 .hero-more .act .btn:hover { border-color: var(--gold-2); }
+@media(min-width:768px) { #b01 .hero-copy { max-width: min(40rem, 42vw); padding-top: 4svh; } #b01 .hero-more { margin-top: 5svh; max-width: min(34rem, 41vw); } }
+@media(max-width:420px) { #b01 .strip li { padding-inline: 8px; font-size: .72rem; } #b01 .strip strong { font-size: 1.3rem; } }
+
+/* Architectural detailing, contained entirely inside B01. */
+#b01 .editorial-index{display:flex;align-items:center;gap:12px;width:100%;color:var(--aqua);font:600 .68rem/1.4 var(--f-body);letter-spacing:.13em}
+#b01 .editorial-index i{height:1px;flex:1;background:var(--line);position:relative}
+#b01 .editorial-index i:after{content:"";position:absolute;right:0;top:-2px;width:5px;height:5px;background:var(--aqua)}
+#b01 .strip li{min-width:0;padding-inline:10px}
+#b01 .strip li:first-child{padding-left:0}
+#b01 .strip strong{font-size:clamp(1.25rem,2.1vw,2.1rem)}
+#b01 .strip small{max-width:14em}
+#b01 .hero-more .plate{border-left-color:var(--aqua)}
+#b01 .hero-more .act .btn{border-color:var(--gold-2)}
+@media(min-width:768px){#b01 .hero-copy{max-width:min(40rem,42vw);gap:clamp(10px,1.6vh,18px)} #b01 .hero-more{margin-top:4svh}}
+@media(max-width:390px){#b01 .strip{grid-template-columns:1fr 1.45fr 1fr}#b01 .strip strong{font-size:1.1rem}#b01 .strip li{padding-inline:6px}}
+/* Reversible, native scroll-driven reveal only on supporting copy; no world hooks. */
+@supports(animation-timeline:view()){ @media(prefers-reduced-motion:no-preference){#b01 .hero-more .plate{animation:editorial-blueprint-in linear both;animation-timeline:view();animation-range:entry 0% entry 85%}}}
+@keyframes editorial-blueprint-in{from{opacity:.35;transform:translateY(12px)}to{opacity:1;transform:none}}

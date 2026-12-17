@@ -1,0 +1,18 @@
+/* Approved V3 handoff only. The original native LMS and CRM controllers remain in charge outside the bridge. */
+html.kt-motion-ready.rc-ready .oys-own #lms.ar-motion .ar-journey{height:calc(711.4svh + var(--rc-extra,0px));}
+html.kt-motion-ready.rc-ready .oys-own #crm.crm-editorial{position:relative;z-index:4;margin-top:calc(-100svh + var(--head,56px) - 100px);}
+html.kt-motion-ready.rc-ready .oys-own #crm.rc-active{background:transparent!important;pointer-events:none;overflow:visible;}
+html.kt-motion-ready.rc-ready #crm.rc-active .crm-editorial-inner{transform:translate3d(0,var(--rc-inner-y,0px),0);pointer-events:none;}
+#crm.rc-active :is(.crm-editorial-head,.crm-editorial-directory,.crm-editorial-cta){opacity:var(--rc-entry,0);}
+#crm.rc-active .crm-end{opacity:var(--rc-support,0);}
+#crm.rc-active .crm-editorial-product figcaption{opacity:var(--rc-caption,0);}
+.oys-own #crm.rc-active .crm-editorial-product img{opacity:0!important;}
+#lms .rc-bg,#lms .rc-surface{display:none;position:absolute;pointer-events:none;}
+#lms.rc-active .rc-bg{display:block;inset:0;z-index:0;opacity:var(--rc-bg-alpha,0);background:radial-gradient(ellipse at 90% 0%,#273a43 0%,#0b141a 72%);background-size:var(--rc-bg-width,100%) var(--rc-bg-height,100%);background-position:0 var(--rc-bg-top,0px);background-repeat:no-repeat;}
+#lms.rc-active .ar-model{transform-origin:0 0!important;transform:var(--rc-transform,none)!important;opacity:var(--rc-model-alpha,1)!important;}
+#lms.rc-active :is(.ar-intro,.ar-finale){opacity:var(--rc-copy-alpha,1)!important;transform:translate3d(0,var(--rc-copy-y,0px),0)!important;pointer-events:none;}
+#lms.rc-active .ar-directory{opacity:0!important;pointer-events:none;}
+#lms.rc-active .rc-surface{display:block;left:0;top:0;width:1200px;height:740px;transform-origin:0 0;overflow:hidden;z-index:5;visibility:hidden;backface-visibility:hidden;}
+#lms .rc-screen{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:#f7f7f7;}
+#lms .rc-screen img{display:block!important;position:relative;max-width:none!important;width:100%!important;height:var(--rc-image-height,100%)!important;object-fit:fill;object-position:center;background:transparent;box-shadow:none;border:0;border-radius:0;}
+/* A short viewport retains the original vertical reading order, without adding a duplicate monitor. */

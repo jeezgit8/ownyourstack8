@@ -1,0 +1,103 @@
+/* Three Short Films: the approved one-view cinematic triptych. Scoped to this section. */
+.oys-own #films{--films-top:56px;position:relative;isolation:isolate;scroll-margin-top:var(--films-top);display:flex;align-items:center;justify-content:center;min-height:calc(100svh - var(--films-top));padding:clamp(36px,6vh,72px) clamp(24px,5vw,90px);background:var(--ink,#0e1115);color:var(--paper,#e7ebef);overflow:clip;}
+#films .oys-films-inner{position:relative;max-width:1400px;width:100%;margin:auto;display:flex;flex-direction:column;gap:clamp(26px,5vh,56px);}
+#films .oys-films-heading{text-align:center;}
+#films .oys-films-eyebrow{font:600 12px/1.35 var(--display,system-ui);text-transform:uppercase;letter-spacing:.17em;color:var(--aqua,#62b8c5);margin:0 0 12px;}
+#films #oys-films-h{font:700 clamp(32px,4.2vw,62px)/1.08 var(--display,system-ui);letter-spacing:-.045em;text-wrap:balance;margin:0;}
+#films #oys-films-h em{color:var(--gold-hi,#f0c75a);font-style:italic;}
+#films .oys-films-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(14px,1.9vw,30px);}
+#films .oys-film{min-width:0;}
+#films .oys-film-player{position:relative;aspect-ratio:16/9;border:1px solid #52656b;border-radius:7px;overflow:hidden;isolation:isolate;background:#111c24;box-shadow:0 14px 34px #0005,0 2px 8px #0005;transition:border-color .2s,box-shadow .2s;}
+#films .oys-film-player:hover,#films .oys-film-player:focus-within{border-color:#84c9d1;box-shadow:0 15px 35px #0008,0 0 0 1px #62b8c544;}
+#films video{display:block;width:100%;height:100%;object-fit:contain;background:#0a1218;}
+#films .oys-film-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(38px,4.4vw,62px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1px solid #b8dae0;background:#0b1822d9;color:white;cursor:pointer;box-shadow:0 5px 20px #0006;padding:0;}
+#films .oys-film-play:hover{background:#397d8c;}
+#films .oys-film-play svg{width:45%;height:45%;margin-left:7%;}
+#films .oys-film-play[hidden]{display:none!important;}
+#films .oys-film-caption{display:flex;flex-direction:column;gap:8px;padding-top:15px;}
+
+
+
+#films .oys-film h3{font:700 clamp(18px,2.05vw,29px)/1.13 var(--display,system-ui);letter-spacing:-.035em;margin:0;text-wrap:balance;}
+#films .oys-film p{font-size:clamp(13px,1.1vw,16px);line-height:1.5;color:#bcc4ce;margin:0;}
+
+#films .oys-film-error a{color:#a9d7dd;text-underline-offset:3px;}
+#films .oys-film-error{position:absolute;inset:0;background:#111c24;display:grid;place-content:center;text-align:center;padding:10px;gap:5px;color:#e7ebef;font-size:12px;}
+#films .oys-film-error[hidden]{display:none!important;}
+#films.films-motion .oys-films-heading,#films.films-motion .oys-film{opacity:var(--film-opacity,1);transform:translate3d(0,var(--film-y,0px),0);}
+#films.films-motion:focus-within .oys-films-heading,#films.films-motion:focus-within .oys-film{opacity:1;transform:none;}
+@media(max-width:950px){#films .oys-films-inner{gap:24px}#films .oys-films-grid{gap:14px}#films .oys-film h3{font-size:clamp(16px,2.3vw,23px)}#films .oys-film p{font-size:13px}}
+@media(max-width:600px){.oys-own #films{padding:26px 16px 48px;min-height:calc(100svh - var(--films-top));}#films .oys-films-inner{gap:20px}#films #oys-films-h{font-size:clamp(26px,7.4vw,38px)}#films .oys-films-eyebrow{font-size:10px;margin-bottom:8px}#films .oys-films-grid{grid-template-columns:1fr;gap:18px}#films .oys-film{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:12px}#films .oys-film-caption{padding:0;gap:5px}#films .oys-film h3{font-size:clamp(15px,4.1vw,20px)}#films .oys-film p{font-size:12px;line-height:1.35}#films .oys-film-play{width:38px}}
+@media(max-height:650px) and (min-width:601px){.oys-own #films{padding-block:24px;}#films .oys-films-inner{gap:18px;max-width:min(1400px,calc((100svh - 210px)*4.6));}#films #oys-films-h{font-size:clamp(26px,4vw,44px)}#films .oys-film-caption{padding-top:10px;gap:5px}#films .oys-film h3{font-size:clamp(16px,2vw,24px)}#films .oys-film p{font-size:12px;}}
+@media(prefers-reduced-motion:reduce){#films .oys-films-heading,#films .oys-film{opacity:1!important;transform:none!important;}#films .oys-film-player{transition:none;}}
+
+/* Cinematic chapter: own screen, editorial title and a dedicated, reversible screening hold. */
+.oys-own #films{
+  --films-top:56px;--films-view:calc(100svh - var(--films-top));--films-runway:0px;
+  display:block;min-height:var(--films-view);padding:0;overflow:visible;
+  background:var(--ink,#0e1115);
+}
+#films .oys-films-stage{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;
+  min-height:var(--films-view);width:100%;overflow:clip;
+  padding:clamp(30px,5vh,64px) clamp(22px,5vw,96px);
+  background:linear-gradient(90deg,rgba(14,17,21,.98) 0%,rgba(14,17,21,.91) 30%,rgba(14,17,21,.28) 72%,rgba(14,17,21,.25)),linear-gradient(0deg,rgba(14,17,21,.48),transparent 45%),url('../asset%202/monumental-carbon-studio.webp') center center/cover no-repeat;
+  border-top:1px solid rgba(98,184,197,.20);border-bottom:1px solid rgba(98,184,197,.13);
+}
+.oys-own #films.films-pinned{height:calc(var(--films-view) + var(--films-runway));}
+#films.films-pinned .oys-films-stage{position:sticky;top:var(--films-top);height:var(--films-view);min-height:0;}
+#films .oys-films-inner{max-width:1600px;gap:clamp(20px,3.7vh,44px);margin:0;}
+#films .oys-films-heading{text-align:center;}
+#films .oys-films-eyebrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 15px;width:max-content;position:relative;font-size:12px;letter-spacing:.19em;}
+#films .oys-films-eyebrow:before{content:"";position:absolute;right:calc(100% + 12px);width:32px;height:1px;background:var(--aqua,#62b8c5);transform-origin:left;}
+#films #oys-films-h{font-size:clamp(39px,6vw,88px);line-height:1.02;letter-spacing:-.055em;}
+#films .oys-films-title-line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em;}
+#films .oys-films-title-line>span,#films .oys-films-title-line>em{display:block;}
+#films .oys-films-grid{gap:clamp(15px,2vw,32px);}
+#films .oys-film-player{border-radius:5px;border-color:#53686e;box-shadow:0 22px 44px #0006,0 2px 9px #0005;}
+#films .oys-film-caption{padding-top:16px;gap:8px;}
+#films .oys-film h3{text-wrap:wrap;font-size:clamp(19px,2.1vw,30px);}
+#films .oys-film p{font-size:clamp(13px,1.05vw,16px);line-height:1.5;}
+
+#films.films-motion .oys-films-heading{transform:none;opacity:1;}
+#films.films-motion .oys-films-eyebrow{opacity:var(--film-opacity,1);transform:translateY(var(--film-y,0px));}
+#films.films-motion .oys-films-title-line>span,#films.films-motion .oys-films-title-line>em{opacity:var(--film-opacity,1);transform:translate3d(0,var(--film-title-y,0%),0);}
+#films.films-motion:focus-within .oys-films-eyebrow,#films.films-motion:focus-within .oys-films-title-line>span,#films.films-motion:focus-within .oys-films-title-line>em{opacity:1;transform:none;}
+@media(min-width:601px) and (max-height:760px){
+ #films .oys-films-stage{padding-block:clamp(18px,3.5vh,30px);}
+ #films .oys-films-inner{gap:clamp(15px,3vh,25px);max-width:1600px;}
+ #films #oys-films-h{font-size:clamp(32px,5.2vw,68px);}
+ #films .oys-film-caption{padding-top:11px;gap:5px;}
+ #films .oys-film h3{font-size:clamp(17px,1.9vw,25px);}
+ #films .oys-film p{font-size:clamp(12px,1.05vw,14px);}
+}
+@media(min-width:601px) and (max-height:620px){
+ #films .oys-films-title-line{display:inline-block;overflow:hidden;vertical-align:bottom;}
+ #films #oys-films-h{font-size:clamp(28px,3.7vw,48px);}
+ #films .oys-films-stage{padding-block:18px;}
+ #films .oys-films-inner{max-width:min(1600px,calc((100svh - 180px)*4.75));gap:15px;}
+ #films .oys-films-eyebrow{margin-bottom:8px;font-size:10px;}
+}
+@media(max-width:900px){#films .oys-films-stage{padding-inline:clamp(16px,4vw,38px);}#films .oys-films-grid{gap:14px;}}
+@media(max-width:600px){
+ #films .oys-films-stage{padding:26px 16px 38px;}
+ #films .oys-films-inner{gap:22px;}
+ #films #oys-films-h{font-size:clamp(31px,8.1vw,46px);}
+ #films .oys-films-eyebrow{margin-bottom:10px;font-size:10px;}
+ #films .oys-films-grid{gap:18px;}
+ #films .oys-film-caption{padding:0;gap:5px;}
+ #films .oys-film h3{font-size:clamp(15px,4.1vw,20px);}
+ #films .oys-film p{font-size:12px;line-height:1.35;}
+ 
+}
+@media(prefers-reduced-motion:reduce){#films .oys-films-eyebrow,#films .oys-films-title-line>span,#films .oys-films-title-line>em{opacity:1!important;transform:none!important;}}
+
+/* Match the original course-platform studio positioning on smaller screens. */
+@media(max-width:999px),(max-height:659px){#films .oys-films-stage{background-position:center top;}}
+
+/* Signature filmstrip: one horizontal passage, with original cards and native controls. */
+#films.films-motion .oys-films-grid{transform:translate3d(var(--film-strip-x,0px),0,0);}
+#films.films-motion .oys-film{transform:translate3d(var(--film-x,0px),0,0);}
+#films.films-motion:focus-within .oys-films-grid,#films.films-motion:focus-within .oys-film{transform:none;opacity:1;}
+#films.films-motion:focus-within .oys-film-caption{opacity:1!important;}
+@media(prefers-reduced-motion:reduce){#films .oys-films-grid{transform:none!important;}#films .oys-film-caption{opacity:1!important;}}

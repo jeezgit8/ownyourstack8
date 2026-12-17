@@ -1,0 +1,4 @@
+#tear .ldi-campus.ownership-key-ready .campus-base{background-image:url('../asset%202/ownership-key-platform.webp');filter:none;}
+#tear .ldi-campus.ownership-key-ready .campus-base::after,#tear .ldi-campus.ownership-key-ready .campus-lighting,#tear .ldi-campus.ownership-key-ready .campus-labels{display:none;}
+#tear .ownership-key-canvas{position:absolute;left:9%;width:82%;height:124%;bottom:18%;z-index:2;pointer-events:none;}
+@media(max-width:760px){#tear .ownership-key-canvas{height:105%;bottom:18%;}}

@@ -1,0 +1,9 @@
+{
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/campus", "destination": "/index.html" },
+    { "source": "/campus/", "destination": "/index.html" },
+    { "source": "/campus/:path*", "destination": "/:path*" }
+  ]
+}

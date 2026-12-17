@@ -1,0 +1,41 @@
+.oys-own #how.sculpted-how{position:relative;isolation:isolate;overflow:visible;background:#0e1115;color:#e7ebef;padding:64px 0;min-height:0;}
+#how.sculpted-how .th-stage{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,4vh,48px);width:min(100%,1400px);margin:auto;padding:28px clamp(24px,5vw,76px);}
+#how.sculpted-how.sh-pinned{height:calc(var(--sh-view) + 165vh + 128px);}
+#how.sculpted-how.sh-pinned .th-stage{position:sticky;top:var(--sh-top);height:var(--sh-view);}
+#how.sculpted-how .th-heading{text-align:center;width:100%;}
+.oys-own #how.sculpted-how #how-h{color:#e7ebef;}
+.oys-own #how.sculpted-how .th-heading .lead{color:#bcc4ce;max-width:unset;margin:16px auto 0;}
+.oys-own #how.sculpted-how .lead b{color:#e7ebef;}
+.oys-own #how.sculpted-how .steps{list-style:none;padding:0;margin:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px);position:relative;}
+.oys-own #how.sculpted-how .steps li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;margin:0;min-width:0;position:relative;}
+#how.sculpted-how .sh-icon{width:130px;height:130px;position:relative;flex:none;isolation:isolate;mix-blend-mode:multiply;overflow:visible;}
+#how.sculpted-how .sh-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:1;visibility:visible;filter:none;}
+#how.sculpted-how .sh-icon .sh-base,#how.sculpted-how .sh-icon .sh-part{opacity:0;}
+#how.sculpted-how .sh-icon.sh-moving .sh-full{opacity:0;}
+#how.sculpted-how .sh-icon.sh-moving .sh-base,#how.sculpted-how .sh-icon.sh-moving .sh-part{opacity:1;}
+.oys-own #how.sculpted-how .steps .n{font:700 30px/1 var(--display);color:#62b8c5;margin:0;}
+.oys-own #how.sculpted-how .steps b{color:#e7ebef;}
+.oys-own #how.sculpted-how .steps span:not(.n){color:#bcc4ce;margin-top:10px;}
+#how.sculpted-how .sh-links{display:none;}
+#how.sculpted-how .steps li:not(:last-child)::after{content:'';position:absolute;top:65px;left:calc(50% + 76px);width:calc(100% + clamp(24px,4vw,64px) - 152px);height:1px;background:#57b5c3;transform-origin:left;transform:scaleX(var(--sh-line,1));pointer-events:none;}
+.oys-own #how.sculpted-how .sec-cta{display:flex;align-items:center;flex-direction:column;text-align:center;gap:26px;margin:0;padding:0;}
+.oys-own #how.sculpted-how .sec-cta .cta-q{color:#e7ebef;margin:0;max-width:none;}
+.oys-own #how.sculpted-how .sec-cta .btn{background:var(--ce-blue,#62b8c5);color:#fff!important;min-height:48px;padding:0 24px;border-radius:10px;margin:0;}
+.oys-own #how.sculpted-how .sec-cta .btn:hover{background:#8acbd4;}
+@media(max-width:900px){#how.sculpted-how .th-stage{gap:38px;} .oys-own #how.sculpted-how .steps{grid-template-columns:1fr;gap:40px;max-width:620px;}#how.sculpted-how .steps li::after{display:none;} }
+/* Refined vector icon system: matching strokes and compact optical footprint. */
+#how.sculpted-how .sh-icon{mix-blend-mode:normal;display:grid;place-items:center;}
+#how.sculpted-how .sh-icon svg{display:block;width:112px;height:112px;overflow:visible;}
+#how.sculpted-how .sh-icon .sh-part{opacity:1;stroke:#62b8c5;transform-box:fill-box;transform-origin:center;}
+#how.sculpted-how .sh-icon .sh-detail{opacity:var(--sh-detail,1);}
+#how.sculpted-how .sh-check{stroke-dasharray:1;stroke-dashoffset:var(--sh-check,0);}
+#how.sculpted-how .sh-destination{stroke:var(--sh-dest,#f0c75a);}
+#how.sculpted-how .sh-data{opacity:var(--sh-data,0);transform:translateX(var(--sh-data-x,0px));}
+
+/* The existing SVG icon geometry and animation states remain unchanged. */
+#how.sculpted-how .sh-icon svg{stroke:#f0c75a;}
+#how.sculpted-how .sh-icon svg circle[fill="#F2F3F4"]{fill:#0e1115;}
+#how.sculpted-how .sh-icon .sh-data{fill:#62b8c5;}
+
+/* Signature chapter: retain full process reveal and add a dedicated exit runway. */
+#how.sculpted-how.sh-pinned{height:calc(var(--sh-view) + 230vh + 128px);}
